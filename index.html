@@ -1,0 +1,2206 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Bên kia bức tường — Berlin (1961–1989)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #0d0f14;
+      color: #f3f4f6;
+      overflow-x: hidden;
+    }
+    .font-mono-tech { font-family: 'JetBrains Mono', monospace; }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.35); }
+      50% { box-shadow: 0 0 18px 2px rgba(245, 158, 11, 0.55); }
+    }
+    .glow-amber { animation: pulseGlow 2.4s infinite; }
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #374151; border-radius: 999px; }
+  </style>
+</head>
+<body class="min-h-screen bg-[#0d0f14] text-gray-100 select-none">
+
+  <!-- THANH TIÊU ĐỀ & ĐIỀU KHIỂN ÂM THANH + BALÔ -->
+  <header class="sticky top-0 z-30 bg-[#12151c]/95 backdrop-blur border-b border-gray-800/90 px-3 py-2.5 sm:px-5">
+    <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-xl bg-amber-400 text-gray-950 font-extrabold text-lg flex items-center justify-center shadow-md">
+          89
+        </div>
+        <div>
+          <h1 class="text-sm sm:text-base font-extrabold tracking-wide text-amber-300 uppercase leading-tight">
+            BÊN KIA BỨC TƯỜNG
+          </h1>
+          <p class="text-[11px] text-gray-400 leading-tight">Berlin (1961–1989) • Trải nghiệm Lịch sử Tương tác</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <!-- Cụm điều khiển âm thanh -->
+        <div class="flex items-center gap-1.5 bg-[#1a1e28] border border-gray-700/80 rounded-full px-2.5 py-1">
+          <button id="btn-toggle-music" type="button" onclick="toggleBackgroundMusic()"
+            class="px-2.5 py-1 rounded-full bg-emerald-500 text-gray-950 font-bold text-xs flex items-center gap-1 transition active:scale-95">
+            <span id="music-icon">▶</span>
+            <span id="music-label">Bật nhạc</span>
+          </button>
+          <button type="button" onclick="playTestTone()"
+            class="px-2.5 py-1 rounded-full bg-gray-800 hover:bg-gray-700 text-gray-200 font-semibold text-xs transition active:scale-95">
+            Thử tiếng
+          </button>
+          <input id="volume-slider" type="range" min="0" max="100" value="75" oninput="updateVolume(this.value)"
+            class="w-16 sm:w-20 accent-amber-400 cursor-pointer" title="Âm lượng" />
+        </div>
+
+        <!-- Nút mở Balô vật liệu -->
+        <button type="button" onclick="openBackpackModal()"
+          class="flex items-center gap-1.5 bg-[#1a1e28] hover:bg-[#232836] border border-amber-500/40 rounded-full px-3 py-1.5 text-xs font-bold text-amber-200 transition active:scale-95">
+          <span>🎒</span>
+          <span>Balô</span>
+          <span id="backpack-count" class="px-1.5 py-0.5 rounded-full bg-amber-400 text-gray-950 font-mono-tech text-[11px]">0/6</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Thanh tiến độ tổng 6 chặng -->
+    <div class="max-w-5xl mx-auto mt-2">
+      <div class="w-full h-1.5 bg-gray-800 rounded-full overflow-hidden">
+        <div id="overall-progress-bar" class="h-full bg-gradient-to-r from-red-500 via-amber-400 to-emerald-400 transition-all duration-500" style="width: 0%;"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MÀN HÌNH 1: CHỌN NHÂN VẬT & NHẬP TÊN -->
+  <main class="max-w-5xl mx-auto px-3 py-4 sm:px-5 sm:py-6">
+    <section id="intro-screen" class="space-y-5">
+      <div class="bg-gradient-to-br from-[#181c26] via-[#13161e] to-[#0f1117] border border-gray-800 rounded-2xl p-5 sm:p-7 shadow-2xl">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/15 border border-amber-400/30 text-amber-300 text-xs font-mono-tech mb-3">
+          <span>●</span> HỒ SƠ NHÂN CHỨNG LỊCH SỬ • BERLIN 1961–1989
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-white leading-snug">
+          Một thành phố bị chia đôi. Hai góc nhìn trực tiếp từ hiện trường.
+        </h2>
+        <p class="text-sm sm:text-base text-gray-300 mt-2.5 leading-relaxed">
+          Chọn một nhân vật để bước vào 6 chặng biến động lịch sử của Bức tường Berlin: vượt rào chắn đêm 13/08/1961, tuần hành nến Leipzig, đêm mở cửa khẩu 09/11/1989, đục tường Cổng Brandenburg và bài học hội nhập cho Việt Nam hôm nay.
+        </p>
+
+        <!-- Nhập tên người chơi -->
+        <div class="mt-5 bg-[#11141b] border border-gray-800 rounded-xl p-4">
+          <label for="player-name-input" class="block text-xs font-bold uppercase tracking-wider text-amber-300 mb-1.5">
+            Tên nhân chứng của bạn (sẽ in lên Thẻ Chứng Nhận cuối hành trình)
+          </label>
+          <input id="player-name-input" type="text" maxlength="32" placeholder="Ví dụ: Minh Anh, Hoàng Nam..."
+            class="w-full px-3.5 py-2.5 rounded-xl bg-[#1a1f2b] border border-gray-700 focus:border-amber-400 focus:outline-none text-white text-sm font-medium" />
+        </div>
+
+        <!-- Lựa chọn 2 nhân vật -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-5">
+          <!-- Lukas -->
+          <button id="card-lukas" type="button" onclick="selectCharacter('lukas')"
+            class="text-left rounded-2xl p-4 sm:p-5 bg-[#171b24] border-2 border-amber-400 shadow-lg transition hover:bg-[#1d222e] active:scale-[0.99]">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2.5 py-1 rounded-lg bg-red-500/20 border border-red-400/40 text-red-300 text-xs font-mono-tech font-bold">
+                ĐÔNG BERLIN • CHDC ĐỨC
+              </span>
+              <span id="badge-lukas" class="px-2.5 py-0.5 rounded-full bg-amber-400 text-gray-950 text-xs font-extrabold">
+                Đang chọn ✓
+              </span>
+            </div>
+            <h3 class="text-lg sm:text-xl font-extrabold text-white mt-3">Lukas Weber (22 tuổi)</h3>
+            <p class="text-xs text-amber-300 font-semibold mt-0.5">Sinh viên Kiến trúc • Cư dân phố Bernauer Straße</p>
+            <p class="text-xs sm:text-sm text-gray-300 mt-2.5 leading-relaxed">
+              Gia đình bị chia cắt ngay trên một con phố từ rạng sáng 13/08/1961. Lukas chứng kiến hành trình từ sợ hãi, đấu tranh ôn hòa với ngọn nến Leipzig tới giây phút cửa khẩu Bornholmer mở tung.
+            </p>
+          </button>
+
+          <!-- Hannah -->
+          <button id="card-hannah" type="button" onclick="selectCharacter('hannah')"
+            class="text-left rounded-2xl p-4 sm:p-5 bg-[#171b24] border-2 border-gray-800 shadow-lg transition hover:bg-[#1d222e] active:scale-[0.99]">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2.5 py-1 rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-300 text-xs font-mono-tech font-bold">
+                TÂY BERLIN • CHLB ĐỨC
+              </span>
+              <span id="badge-hannah" class="px-2.5 py-0.5 rounded-full bg-gray-800 text-gray-400 text-xs font-bold">
+                Chọn vai này
+              </span>
+            </div>
+            <h3 class="text-lg sm:text-xl font-extrabold text-white mt-3">Hannah Becker (24 tuổi)</h3>
+            <p class="text-xs text-sky-300 font-semibold mt-0.5">Phóng viên ảnh tự do • Máy quay 16mm & Máy ảnh cơ</p>
+            <p class="text-xs sm:text-sm text-gray-300 mt-2.5 leading-relaxed">
+              Tác nghiệp dọc Bức tường suốt nhiều năm để ghi lại sự thật cho thế giới, kết nối các nhóm nhân quyền quốc tế và chứng kiến khoảnh khắc búa đục vỡ bê tông tại Cổng Brandenburg.
+            </p>
+          </button>
+        </div>
+
+        <button type="button" onclick="startGame()"
+          class="mt-6 w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-gray-950 font-extrabold text-base shadow-xl glow-amber transition active:scale-[0.99]">
+          Bắt đầu nhập vai & Khám phá →
+        </button>
+      </div>
+    </section>
+
+    <!-- MÀN HÌNH 2: CHƠI CHÍNH (6 CHẶNG) -->
+    <section id="game-screen" class="hidden space-y-4">
+      <!-- Thanh trạng thái nhân vật & 3 chỉ số -->
+      <div class="bg-[#161920] border border-gray-800 rounded-2xl p-3.5 sm:p-4 shadow-lg">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2">
+            <span id="active-role-badge" class="px-2.5 py-1 rounded-lg bg-red-500/20 border border-red-400/40 text-red-300 text-xs font-mono-tech font-bold">
+              LUKAS • ĐÔNG BERLIN
+            </span>
+            <span id="stage-counter-text" class="text-xs font-mono-tech text-gray-300 font-bold">
+              Chặng 1 / 6
+            </span>
+          </div>
+          <span id="player-display-tag" class="text-xs text-amber-300 font-semibold">
+            Nhân chứng: Khách tham quan
+          </span>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5">
+          <div class="bg-[#101319] border border-gray-800 rounded-xl p-2.5">
+            <div class="flex justify-between text-[11px] font-bold mb-1">
+              <span class="text-emerald-400">🛡️ An toàn</span>
+              <span id="stat-safety-val" class="font-mono-tech text-emerald-300">75%</span>
+            </div>
+            <div class="w-full h-1.5 bg-gray-800 rounded-full overflow-hidden">
+              <div id="stat-safety-bar" class="h-full bg-emerald-400 transition-all duration-300" style="width: 75%;"></div>
+            </div>
+          </div>
+
+          <div class="bg-[#101319] border border-gray-800 rounded-xl p-2.5">
+            <div class="flex justify-between text-[11px] font-bold mb-1">
+              <span class="text-amber-400">🕊️ Kết nối</span>
+              <span id="stat-trust-val" class="font-mono-tech text-amber-300">65%</span>
+            </div>
+            <div class="w-full h-1.5 bg-gray-800 rounded-full overflow-hidden">
+              <div id="stat-trust-bar" class="h-full bg-amber-400 transition-all duration-300" style="width: 65%;"></div>
+            </div>
+          </div>
+
+          <div class="bg-[#101319] border border-gray-800 rounded-xl p-2.5">
+            <div class="flex justify-between text-[11px] font-bold mb-1">
+              <span class="text-sky-400">📸 Sự thật</span>
+              <span id="stat-truth-val" class="font-mono-tech text-sky-300">60%</span>
+            </div>
+            <div class="w-full h-1.5 bg-gray-800 rounded-full overflow-hidden">
+              <div id="stat-truth-bar" class="h-full bg-sky-400 transition-all duration-300" style="width: 60%;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Khung Grid chính: Mở rộng toàn chiều ngang khi đang chơi thử thách, chia 2 cột sau khi mở khóa câu hỏi -->
+      <div id="stage-main-grid" class="grid grid-cols-1 gap-4 items-start">
+
+        <!-- CỘT THỬ THÁCH HIỆN TRƯỜNG (CANVAS 16MM / PLATFORMER CỬA 1-1) -->
+        <div id="challenge-column" class="bg-[#161920] border border-gray-800 rounded-2xl p-3.5 sm:p-4 shadow-xl space-y-3 transition-all">
+          <div id="pov-viewport-box" class="relative rounded-xl overflow-hidden border border-gray-700/80 bg-black aspect-[16/10] sm:aspect-[16/9]">
+            <canvas id="pov-canvas" class="w-full h-full block touch-none"></canvas>
+
+            <!-- Góc trên trái: REC / CỬA 1-1 -->
+            <div id="hud-top-left" class="pointer-events-none absolute top-2.5 left-2.5 px-2.5 py-1 rounded-md bg-black/75 border border-gray-700/80 text-[11px] font-mono-tech text-gray-200 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
+              <span id="hud-rec-label">CỬA 1-1 • 13/08/1961</span>
+            </div>
+
+            <!-- Góc trên phải: Đồng hồ + Nút Phóng to / Thu nhỏ màn hình chơi -->
+            <div class="absolute top-2.5 right-2.5 z-20 flex items-center gap-1.5">
+              <div id="hud-top-right" class="pointer-events-none px-2.5 py-1 rounded-md bg-black/75 border border-gray-700/80 text-[11px] font-mono-tech text-amber-300">
+                00:00
+              </div>
+              <button id="btn-expand-pov" type="button" onclick="togglePovFullscreen()" title="Phóng to màn hình trò chơi"
+                class="px-2.5 py-1 rounded-md bg-gray-900/90 hover:bg-amber-500 hover:text-gray-950 active:scale-95 border border-amber-400/60 text-[11px] font-mono-tech font-bold text-amber-300 shadow-md transition flex items-center gap-1">
+                <span id="expand-pov-icon">⛶</span>
+                <span id="expand-pov-label">Phóng to</span>
+              </button>
+            </div>
+
+            <!-- Khung phụ đề / Lời thoại nhân chứng -->
+            <div id="pov-subtitle-box" class="pointer-events-none absolute bottom-3 left-3 right-3 px-3 py-2 rounded-xl bg-black/80 border border-amber-400/40 text-center text-xs sm:text-sm text-gray-100 leading-snug transition-all">
+              Đang tải dữ liệu hiện trường...
+            </div>
+
+            <!-- CỤM NÚT ĐIỀU KHIỂN NẰM NGAY BÊN TRONG MÀN HÌNH CHO CỬA 1-1 -->
+            <div id="platformer-overlay-controls" class="hidden absolute inset-x-2.5 bottom-2.5 z-20 flex items-end justify-between pointer-events-none">
+              <div class="flex items-center gap-2 pointer-events-auto">
+                <button id="btn-run-left" type="button"
+                  class="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-black/70 hover:bg-black/85 active:bg-amber-400 active:text-gray-950 border-2 border-amber-400/70 text-amber-300 font-extrabold text-xl flex items-center justify-center shadow-lg backdrop-blur-sm">
+                  ◀
+                </button>
+                <button id="btn-run-right" type="button"
+                  class="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-black/70 hover:bg-black/85 active:bg-amber-400 active:text-gray-950 border-2 border-amber-400/70 text-amber-300 font-extrabold text-xl flex items-center justify-center shadow-lg backdrop-blur-sm">
+                  ▶
+                </button>
+              </div>
+              <button id="btn-jump" type="button"
+                class="pointer-events-auto px-5 h-12 sm:h-14 rounded-xl bg-amber-500/85 hover:bg-amber-400 active:scale-95 border-2 border-amber-200/80 text-gray-950 font-extrabold text-sm sm:text-base tracking-wide shadow-lg backdrop-blur-sm">
+                NHẢY
+              </button>
+            </div>
+          </div>
+
+          <!-- Thanh điều khiển dưới khung Canvas -->
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-mono-tech text-gray-400">
+            <button type="button" onclick="replayScene()" class="flex items-center gap-1.5 text-amber-300 hover:text-amber-200 font-bold">
+              <span>↻</span> Chơi lại cảnh
+            </button>
+            <div class="flex-1 mx-2 h-1.5 bg-gray-800 rounded-full overflow-hidden max-w-[180px]">
+              <div id="pov-progress-fill" class="h-full bg-red-500 transition-all duration-150" style="width: 0%;"></div>
+            </div>
+            <span id="hud-coords" class="text-sky-300">52°32'N 13°23'E • 60 FPS</span>
+          </div>
+
+          <!-- Hộp hướng dẫn & tiến độ thử thách -->
+          <div id="clue-verification-box" class="bg-[#10131a] border border-amber-400/30 rounded-xl p-3.5 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span id="widget-title" class="text-xs font-extrabold uppercase tracking-wider text-amber-300">
+                THỬ THÁCH HIỆN TRƯỜNG
+              </span>
+              <span id="widget-progress-text" class="text-xs font-mono-tech font-bold text-gray-200">
+                Tiến độ: 0%
+              </span>
+            </div>
+            <p id="widget-desc" class="text-xs sm:text-sm text-gray-300 leading-relaxed">
+              Hoàn thành thử thách trên khung hình để mở khóa câu hỏi tình huống.
+            </p>
+            <div id="widget-status-msg" class="text-xs font-semibold text-amber-200"></div>
+          </div>
+        </div>
+
+        <!-- CỘT CÂU HỎI TÌNH HUỐNG (ẨN HOÀN TOÀN CHO TỚI KHI XONG THỬ THÁCH PHÍA TRÊN) -->
+        <div id="question-panel" class="hidden lg:col-span-6 bg-[#f5f2eb] text-gray-900 rounded-2xl p-4 sm:p-6 shadow-2xl border border-amber-200 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-300 pb-3">
+            <span id="stage-location-tag" class="text-xs font-bold text-gray-700 flex items-center gap-1">
+              📍 Địa điểm lịch sử
+            </span>
+            <span id="stage-mode-badge" class="px-2.5 py-1 rounded-md bg-gray-900 text-amber-300 text-[11px] font-mono-tech font-bold uppercase">
+              CHỌN ĐÁP ÁN ĐÚNG
+            </span>
+          </div>
+
+          <div>
+            <h2 id="stage-title" class="text-xl sm:text-2xl font-extrabold text-gray-950">
+              Chặng 1 • 13/08/1961
+            </h2>
+            <p id="stage-prompt" class="text-sm sm:text-base text-gray-800 mt-2 leading-relaxed">
+              Nội dung tình huống...
+            </p>
+          </div>
+
+          <div id="choices-container" class="space-y-2.5"></div>
+
+          <!-- Phản hồi sau khi trả lời -->
+          <div id="feedback-box" class="hidden rounded-xl p-4 border text-sm leading-relaxed space-y-2">
+            <div id="feedback-title" class="font-extrabold text-base"></div>
+            <p id="feedback-text" class="text-gray-800"></p>
+          </div>
+
+          <button id="btn-next-stage" type="button" onclick="goNextStage()"
+            class="hidden w-full py-3.5 px-5 rounded-xl bg-gray-950 hover:bg-gray-800 text-amber-300 font-extrabold text-sm sm:text-base shadow-lg transition active:scale-[0.99]">
+            Tiếp tục sang chặng tiếp theo →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- MÀN HÌNH 3: TỔNG KẾT & THẺ CHỨNG NHẬN NHÂN CHỨNG LỊCH SỬ -->
+    <section id="summary-screen" class="hidden space-y-5">
+      <div class="bg-gradient-to-br from-[#191d28] via-[#12151d] to-[#0c0e14] border-2 border-amber-400/70 rounded-2xl p-5 sm:p-8 shadow-2xl space-y-5">
+        <div class="text-center space-y-2">
+          <span class="inline-block px-3 py-1 rounded-full bg-amber-400/20 border border-amber-400/50 text-amber-300 text-xs font-mono-tech font-bold">
+            CHỨNG NHẬN HOÀN THÀNH HÀNH TRÌNH LỊCH SỬ
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-white">
+            THẺ NHÂN CHỨNG BỨC TƯỜNG BERLIN
+          </h2>
+          <p class="text-xs sm:text-sm text-gray-400">
+            Lưu trữ hồ sơ: 13/08/1961 – 09/11/1989 – Hội nhập Quốc tế
+          </p>
+        </div>
+
+        <!-- Khung tên nhân chứng nổi bật -->
+        <div class="bg-[#0f1219] border border-amber-400/40 rounded-2xl p-4 sm:p-5 text-center space-y-1.5">
+          <p class="text-xs uppercase tracking-widest text-gray-400">Cấp cho nhân chứng</p>
+          <div id="cert-player-name" class="text-2xl sm:text-3xl font-extrabold text-amber-300 tracking-wide">
+            KHÁCH THAM QUAN
+          </div>
+          <p id="cert-role-subtitle" class="text-xs sm:text-sm text-sky-300 font-semibold">
+            Góc nhìn: Lukas Weber (Đông Berlin) • Đã thu thập 6/6 vật liệu sa bàn
+          </p>
+        </div>
+
+        <!-- 3 chỉ số tổng kết -->
+        <div class="grid grid-cols-3 gap-3 text-center">
+          <div class="bg-[#12151e] border border-gray-800 rounded-xl p-3">
+            <div class="text-xs text-gray-400">An toàn</div>
+            <div id="sum-safety" class="text-lg sm:text-xl font-extrabold text-emerald-400 font-mono-tech mt-0.5">80%</div>
+          </div>
+          <div class="bg-[#12151e] border border-gray-800 rounded-xl p-3">
+            <div class="text-xs text-gray-400">Kết nối</div>
+            <div id="sum-trust" class="text-lg sm:text-xl font-extrabold text-amber-400 font-mono-tech mt-0.5">85%</div>
+          </div>
+          <div class="bg-[#12151e] border border-gray-800 rounded-xl p-3">
+            <div class="text-xs text-gray-400">Sự thật</div>
+            <div id="sum-truth" class="text-lg sm:text-xl font-extrabold text-sky-400 font-mono-tech mt-0.5">90%</div>
+          </div>
+        </div>
+
+        <!-- Đoạn kết truyện (Epilogue) cá nhân hóa -->
+        <div class="bg-[#141822] border border-gray-800 rounded-xl p-4 sm:p-5 space-y-2">
+          <h3 id="epilogue-title" class="text-base sm:text-lg font-extrabold text-amber-300">
+            Hồi kết lịch sử
+          </h3>
+          <p id="epilogue-body" class="text-sm text-gray-200 leading-relaxed"></p>
+        </div>
+
+        <!-- Các nút hành động cuối game -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+          <button type="button" onclick="playOtherRoleKeepingName()"
+            class="py-3.5 px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-gray-950 font-extrabold text-sm shadow-lg transition active:scale-[0.99]">
+            🔄 Chơi tiếp vai còn lại (giữ nguyên tên bạn)
+          </button>
+          <button type="button" onclick="restartAll()"
+            class="py-3.5 px-4 rounded-xl bg-gray-800 hover:bg-gray-700 text-gray-100 font-bold text-sm border border-gray-700 transition active:scale-[0.99]">
+            ↺ Quay lại màn hình chọn nhân vật
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL THẺ VẬT LIỆU SA BÀN SAU MỖI CHẶNG -->
+  <div id="material-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#171b24] border-2 border-amber-400 rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <span class="px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-mono-tech font-bold">
+          ✓ THU THẬP VẬT LIỆU SA BÀN THÀNH CÔNG
+        </span>
+        <span id="mat-modal-index" class="text-xs font-mono-tech text-amber-300 font-bold">1/6</span>
+      </div>
+
+      <div class="flex items-center gap-3.5 bg-[#10131a] border border-gray-800 rounded-xl p-3.5">
+        <div id="mat-modal-icon" class="w-12 h-12 rounded-xl bg-amber-400/15 border border-amber-400/40 flex items-center justify-center text-2xl">
+          🧱
+        </div>
+        <div>
+          <h3 id="mat-modal-name" class="text-base sm:text-lg font-extrabold text-white">Tên vật liệu</h3>
+          <p id="mat-modal-sub" class="text-xs text-amber-300 font-semibold">Biểu tượng sa bàn lịch sử</p>
+        </div>
+      </div>
+
+      <p id="mat-modal-desc" class="text-xs sm:text-sm text-gray-300 leading-relaxed"></p>
+
+      <button type="button" onclick="closeMaterialModal()"
+        class="w-full py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-gray-950 font-extrabold text-sm transition active:scale-[0.99]">
+        Cất vào Balô & Tiếp tục →
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL BALÔ VẬT LIỆU -->
+  <div id="backpack-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#171b24] border border-gray-700 rounded-2xl max-w-lg w-full p-5 shadow-2xl space-y-4 max-h-[85vh] overflow-y-auto custom-scroll">
+      <div class="flex items-center justify-between border-b border-gray-800 pb-3">
+        <h3 class="text-base sm:text-lg font-extrabold text-amber-300">🎒 Balô Vật Liệu Sa Bàn Lịch Sử</h3>
+        <button type="button" onclick="closeBackpackModal()" class="px-2.5 py-1 rounded-lg bg-gray-800 text-gray-300 text-xs font-bold">✕ Đóng</button>
+      </div>
+      <div id="backpack-items-list" class="space-y-2.5"></div>
+    </div>
+  </div>
+
+  <!-- TOAST THÔNG BÁO NHANH -->
+  <div id="toast-banner" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-gray-950/95 border border-amber-400/70 text-amber-200 text-xs sm:text-sm font-semibold shadow-2xl max-w-[92vw] text-center"></div>
+
+  <script>
+    // =========================================================================
+    // 1. DỮ LIỆU 6 CHẶNG LỊCH SỬ & HAI GÓC NHÌN LUKAS / HANNAH
+    // =========================================================================
+    const STAGES_DATA = [
+      {
+        id: 1,
+        sceneType: "platformer1961",
+        dateBadge: "13/08/1961",
+        location: "Phố Bernauer Straße & Tuyến U-Bahn",
+        coords: "52°32'N 13°23'E • CỬA 1-1",
+        modeLabel: "CHỌN ĐÁP ÁN ĐÚNG",
+        title: "Chặng 1 • 13/08/1961: Đêm rào chắn chia cắt",
+        subtitle: "13/08/1961: Tránh chùm đèn pha tháp canh & nhảy qua hàng rào dây thép gai tới lối U-Bahn!",
+        widgetTitle: "CỬA 1-1 • VƯỢT CHƯỚNG NGẠI VẬT TRÁNH ĐÈN SOI LÍNH GÁC",
+        widgetDesc: "Dùng nút ◀ / ▶ ngay trong màn hình để chạy, bấm NHẢY vượt qua rào dây thép gai màu đỏ, thu thập manh mối tròn màu cam và tránh chùm đèn pha tháp canh!",
+        prompt: {
+          lukas: "Rạng sáng 13/08/1961, bạn vừa thoát khỏi vòng vây dây thép gai tại Bernauer Straße. Qua những gì tận mắt chứng kiến, sự kiện này đã tạo ra thực tế lịch sử nào ngay lập tức?",
+          hannah: "Rạng sáng 13/08/1961, tòa soạn ở Tây Berlin cử bạn tới sát ranh giới Bernauer Straße để đưa tin khẩn. Qua ống kính phóng viên, bạn ghi nhận sự thật cốt lõi nào tại hiện trường?"
+        },
+        choices: [
+          {
+            key: "A",
+            text: "Tây Berlin bị bao quanh bởi rào chắn, cắt đứt giao thông trực tiếp và chia lìa nhiều gia đình ngay trên cùng một con phố.",
+            correct: true,
+            delta: { safety: 6, trust: 8, truth: 10 },
+            feedback: "Chính xác! Từ ngày 13/08/1961, hàng rào dây thép gai và sau đó là tường bê tông đã cô lập Tây Berlin, chia cắt trực tiếp các khu phố và gia đình Đức."
+          },
+          {
+            key: "B",
+            text: "Hai miền nước Đức vừa ký hiệp ước mở cửa tự do biên giới trên toàn lãnh thổ.",
+            correct: false,
+            delta: { safety: -6, trust: -5, truth: -8 },
+            feedback: "Chưa đúng. Ngược lại hoàn toàn, 13/08/1961 là ngày chính quyền CHDC Đức phong tỏa ranh giới và khởi dựng Bức tường Berlin."
+          },
+          {
+            key: "C",
+            text: "Chỉ là một cuộc diễn tập giao thông kéo dài vài giờ rồi tháo dỡ ngay trong buổi sáng.",
+            correct: false,
+            delta: { safety: -5, trust: -4, truth: -6 },
+            feedback: "Không phải diễn tập tạm thời — hàng rào nhanh chóng được thay bằng tường bê tông kiên cố tồn tại suốt 28 năm (1961–1989)."
+          }
+        ],
+        material: {
+          icon: "⛓️",
+          name: "Cuộn Dây Thép Gai 1961",
+          sub: "Biểu tượng ranh giới chia cắt sơ khai",
+          desc: "Mô phỏng lớp rào chắn đầu tiên được dựng lên trong đêm 13/08/1961 dọc phố Bernauer Straße, đánh dấu sự chia cắt vật lý giữa Đông và Tây Berlin."
+        }
+      },
+      {
+        id: 2,
+        sceneType: "leipzigCandle",
+        dateBadge: "09/10/1989",
+        location: "Nhà thờ St. Nicholas • Thành phố Leipzig",
+        coords: "51°20'N 12°22'E • 16MM POV",
+        modeLabel: "CHỌN ĐÁP ÁN ĐÚNG",
+        title: "Chặng 2 • 09/10/1989: Ánh nến tuần hành Leipzig",
+        subtitle: "09/10/1989: Hơn 70.000 người dân thắp nến tuần hành ôn hòa tại Leipzig.",
+        widgetTitle: "QUÉT KHUNG HÌNH: BIỂN NẾN TUẦN HÀNH LEIPZIG",
+        widgetDesc: "Tự tìm và chạm đúng 3 ngọn nến biểu tượng của đoàn tuần hành ôn hòa trong khung hình — tránh chạm vào vùng tối bên ngoài.",
+        prompt: {
+          lukas: "Đêm 09/10/1989, bạn hòa vào dòng hơn 70.000 người dân tại Leipzig giữa vòng vây dày đặc của lực lượng an ninh. Quyết định nào vừa giữ an toàn cho đoàn người vừa tạo sức ép cải cách mạnh mẽ nhất?",
+          hannah: "Bạn nhận được cuộn phim gửi bí mật từ Leipzig ghi lại biển nến đêm 09/10/1989. Điểm nổi bật mang tính bước ngoặt của cuộc tuần hành này là gì?"
+        },
+        choices: [
+          {
+            key: "A",
+            text: "Kiên trì tuần hành ôn hòa, giương cao ngọn nến và hô vang khẩu hiệu 'Wir sind das Volk' (Chúng tôi là nhân dân), tuyệt đối không khiêu khích bạo lực.",
+            correct: true,
+            delta: { safety: 10, trust: 12, truth: 8 },
+            feedback: "Tuyệt vời! Tinh thần bất bạo động 'Không bạo lực' với những ngọn nến trên tay đã khiến lực lượng an ninh không nổ súng, mở đường cho làn sóng cải cách lan khắp CHDC Đức."
+          },
+          {
+            key: "B",
+            text: "Kêu gọi đám đông xô đẩy hàng rào cảnh sát và đập phá công trình công cộng để gây chú ý.",
+            correct: false,
+            delta: { safety: -12, trust: -8, truth: -4 },
+            feedback: "Rất nguy hiểm! Bạo lực sẽ tạo cớ cho trấn áp đẫm máu và làm mất đi sức mạnh đạo lý của phong trào quần chúng."
+          },
+          {
+            key: "C",
+            text: "Giải tán trong im lặng hoàn toàn và hủy bỏ mọi hoạt động kết nối sinh viên.",
+            correct: false,
+            delta: { safety: 2, trust: -10, truth: -6 },
+            feedback: "Nếu giải tán hoàn toàn, tiếng nói đòi cải cách và đoàn tụ của người dân sẽ bị dập tắt."
+          }
+        ],
+        material: {
+          icon: "🕯️",
+          name: "Ngọn Nến Hòa Bình Leipzig",
+          sub: "Biểu tượng đấu tranh bất bạo động",
+          desc: "Đại diện cho hàng vạn ngọn nến được thắp sáng tại Leipzig tháng 10/1989 — minh chứng cho sức mạnh của khát vọng tự do bằng con đường hòa bình."
+        }
+      },
+      {
+        id: 3,
+        sceneType: "bornholmerGate",
+        dateBadge: "09/11/1989",
+        location: "Cửa khẩu Bornholmer Straße • Berlin",
+        coords: "52°33'N 13°24'E • 16MM POV",
+        modeLabel: "CHỌN ĐÁP ÁN ĐÚNG",
+        title: "Chặng 3 • Đêm 09/11/1989: Giờ phút mở cửa khẩu",
+        subtitle: "23h30 đêm 09/11/1989: Thanh chắn cửa khẩu Bornholmer Straße nâng lên giữa dòng người.",
+        widgetTitle: "QUÉT KHUNG HÌNH: CỬA KHẨU BORNHOLMER ĐÊM 9/11",
+        widgetDesc: "Tìm và bấm trúng 3 chi tiết tại hiện trường cửa khẩu đêm 9/11 (trụ bốt gác, thanh chắn barie nâng lên, dải đèn dòng người).",
+        prompt: {
+          lukas: "23h30 đêm 09/11/1989, sau thông báo quy định xuất cảnh mới có hiệu lực ngay lập tức, hàng vạn người đổ dồn về cửa khẩu Bornholmer Straße. Điều gì đã diễn ra tại đây?",
+          hannah: "Đứng chờ ở phía Tây cửa khẩu Bornholmer Straße lúc 23h30 đêm 09/11/1989, ống kính của bạn ghi lại khoảnh khắc lịch sử nào?"
+        },
+        choices: [
+          {
+            key: "A",
+            text: "Trước sức ép của biển người ôn hòa, chỉ huy cửa khẩu quyết định nâng thanh chắn barie, mở lối cho dòng người Đông – Tây Berlin ùa sang ôm chầm lấy nhau.",
+            correct: true,
+            delta: { safety: 8, trust: 14, truth: 10 },
+            feedback: "Đúng vậy! 23h30 đêm 09/11/1989, cửa khẩu Bornholmer Straße mở toang đầu tiên, đánh dấu sự sụp đổ thực tế của Bức tường Berlin sau 28 năm."
+          },
+          {
+            key: "B",
+            text: "Cửa khẩu đóng chặt thêm 5 năm nữa và toàn bộ người dân buộc phải quay về.",
+            correct: false,
+            delta: { safety: -5, trust: -10, truth: -8 },
+            feedback: "Sai thực tế lịch sử. Đêm 09/11/1989 chính là đêm Bức tường Berlin sụp đổ."
+          },
+          {
+            key: "C",
+            text: "Chỉ cho phép các đoàn ngoại giao đi qua bằng xe bọc thép, cấm hoàn toàn người dân.",
+            correct: false,
+            delta: { safety: -4, trust: -8, truth: -7 },
+            feedback: "Không chính xác. Hàng chục nghìn người dân thường đã đi bộ qua cửa khẩu trong niềm xúc động vỡ òa."
+          }
+        ],
+        material: {
+          icon: "🚧",
+          name: "Thanh Chắn Barie Bornholmer",
+          sub: "Khoảnh khắc 23h30 đêm 09/11/1989",
+          desc: "Tái hiện thanh chắn cửa khẩu đầu tiên được nâng lên trong đêm 09/11/1989, chấm dứt 28 năm ngăn cách giữa hai nửa thành phố Berlin."
+        }
+      },
+      {
+        id: 4,
+        sceneType: "reunify1990",
+        dateBadge: "1989–1990",
+        location: "Cổng Brandenburg • Trung tâm Berlin",
+        coords: "52°30'N 13°22'E • MAUERSPECHTE",
+        modeLabel: "ĐỤC VỠ TƯỜNG • CHỌN Ý NGHĨA",
+        title: "Chặng 4 • 1989–1990: Đục vỡ tường & Thống nhất nước Đức",
+        subtitle: "1989–1990: Bấm 4 nhát vào mảng tường graffiti để đục vỡ bê tông, mở lối Cổng Brandenburg!",
+        widgetTitle: "THỬ THÁCH ĐỤC TƯỜNG “MAUERSPECHTE”: PHÁ VỠ MẢNG BÊ TÔNG",
+        widgetDesc: "Bấm 4 nhát trực tiếp vào mảng tường bê tông phủ graffiti cỡ lớn ở giữa khung hình để đục lỗ tròn lóe ánh bình minh và bắn pháo hoa chào mừng!",
+        prompt: {
+          lukas: "Đứng trước Cổng Brandenburg vừa mở thông sau những nhát búa đục tường, bạn nhìn thấy hàng triệu người Đức ăn mừng. Sự kiện Bức tường Berlin sụp đổ và nước Đức thống nhất (03/10/1990) mang ý nghĩa lịch sử gì đối với châu Âu?",
+          hannah: "Phóng sự ảnh của bạn tại Cổng Brandenburg được đăng trang nhất quốc tế. Theo góc nhìn quan hệ quốc tế, sự kiện này đánh dấu bước ngoặt lớn nào?"
+        },
+        choices: [
+          {
+            key: "A",
+            text: "Chấm dứt sự chia cắt nước Đức kéo dài từ sau Thế chiến II, biểu tượng cho sự sụp đổ của trật tự hai cực Ianta và mở ra tiến trình hội nhập châu Âu.",
+            correct: true,
+            delta: { safety: 8, trust: 10, truth: 12 },
+            feedback: "Xuất sắc! Sự sụp đổ của Bức tường Berlin là biểu tượng trực quan nhất cho sự kết thúc Chiến tranh lạnh ở châu Âu và tái thống nhất nước Đức ngày 03/10/1990."
+          },
+          {
+            key: "B",
+            text: "Làm bùng phát một cuộc chiến tranh quân sự toàn diện mới giữa các nước Tây Âu.",
+            correct: false,
+            delta: { safety: -8, trust: -8, truth: -8 },
+            feedback: "Không đúng. Quá trình thống nhất nước Đức diễn ra bằng đàm phán hòa bình (Hiệp ước 2+4)."
+          },
+          {
+            key: "C",
+            text: "Chỉ là việc sửa chữa cảnh quan đô thị ở Berlin, không ảnh hưởng tới cục diện thế giới.",
+            correct: false,
+            delta: { safety: -4, trust: -6, truth: -10 },
+            feedback: "Chưa chính xác. Đây là sự kiện địa chính trị trọng đại làm thay đổi toàn bộ cục diện quan hệ quốc tế cuối thế kỷ XX."
+          }
+        ],
+        material: {
+          icon: "🧱",
+          name: "Mảnh Bê Tông Graffiti Cổng Brandenburg",
+          sub: "Di tích lịch sử Chiến tranh Lạnh",
+          desc: "Mảnh vỡ của bức tường bê tông phủ sơn nghệ thuật ngay trước Cổng Brandenburg — minh chứng cho chiến thắng của khát vọng đoàn tụ dân tộc."
+        }
+      },
+      {
+        id: 5,
+        sceneType: "echoChamber2026",
+        dateBadge: "BÀI HỌC HIỆN ĐẠI",
+        location: "Không gian số & Xã hội đương đại",
+        coords: "BERLIN 1989 → THẾ GIỚI SỐ",
+        modeLabel: "TƯ DUY PHẢN BIỆN",
+        title: "Chặng 5 • Bức tường vô hình trong tâm trí ('Mauer im Kopf')",
+        subtitle: "Phá vỡ 'buồng vang' thuật toán và rào cản định kiến 'Mauer im Kopf'.",
+        widgetTitle: "QUÉT KHUNG HÌNH: DÒ “BUỒNG VANG” & KIỂM CHỨNG",
+        widgetDesc: "Chạm đúng 3 vòng sóng đồng tâm của 'buồng vang thông tin' ở trung tâm khung hình — tránh bấm ra rìa tối bên ngoài.",
+        prompt: {
+          lukas: "Dù bức tường bê tông đã bị phá bỏ, người Đức vẫn nhắc tới cụm từ 'Mauer im Kopf' (Bức tường trong tâm trí) — những định kiến vô hình giữa con người. Trong thời đại mạng xã hội ngày nay, cách nào giúp phá vỡ 'bức tường' này?",
+          hannah: "Là một nhà báo chứng kiến cả thời kỳ bị kiểm duyệt lẫn kỷ nguyên mạng xã hội bùng nổ tin giả, bạn rút ra nguyên tắc nào để chống lại 'buồng vang thông tin'?"
+        },
+        choices: [
+          {
+            key: "A",
+            text: "Lắng nghe đa chiều, kiểm chứng nguồn tin khách quan và đối thoại tôn trọng với những người có góc nhìn khác biệt.",
+            correct: true,
+            delta: { safety: 8, trust: 12, truth: 12 },
+            feedback: "Rất sâu sắc! Phá bỏ 'bức tường trong tâm trí' đòi hỏi tư duy phản biện, kiểm chứng sự thật và sự thấu cảm giữa con người với nhau."
+          },
+          {
+            key: "B",
+            text: "Chỉ đọc và tin theo những bài đăng cực đoan hợp với định kiến sẵn có của bản thân.",
+            correct: false,
+            delta: { safety: -5, trust: -10, truth: -10 },
+            feedback: "Điều đó chỉ làm 'buồng vang thông tin' dày thêm và gia tăng chia rẽ."
+          },
+          {
+            key: "C",
+            text: "Chia sẻ ngay mọi tin đồn giật gân chưa kiểm chứng để thu hút lượt tương tác.",
+            correct: false,
+            delta: { safety: -6, trust: -8, truth: -12 },
+            feedback: "Lan truyền tin giả làm xói mòn niềm tin xã hội và tạo ra những bức tường định kiến mới."
+          }
+        ],
+        material: {
+          icon: "🔍",
+          name: "Lăng Kính Kiểm Chứng Sự Thật",
+          sub: "Phá vỡ 'Mauer im Kopf' thời đại số",
+          desc: "Biểu tượng cho tư duy phản biện và đối thoại cởi mở, giúp xóa nhòa các rào cản định kiến vô hình trong xã hội hiện đại."
+        }
+      },
+      {
+        id: 6,
+        sceneType: "modernBridge",
+        dateBadge: "QUAN HỆ QUỐC TẾ",
+        location: "Nhịp cầu Berlin 1989 – Việt Nam Hội nhập",
+        coords: "BERLIN 1989 → VIỆT NAM HỘI NHẬP",
+        modeLabel: "VẬN DỤNG LỊCH SỬ",
+        title: "Chặng 6 • Từ Berlin 1989 đến đường lối đối ngoại Việt Nam",
+        subtitle: "Sau Chiến tranh lạnh: Xu thế đối thoại, đa cực và hội nhập quốc tế của Việt Nam.",
+        widgetTitle: "QUÉT KHUNG HÌNH: 3 DÂY CÁP NHỊP CẦU KẾT NỐI",
+        widgetDesc: "Tìm và bấm trúng đúng 3 sợi dây cáp treo dọc nối võng cáp xuống mặt cầu — bấm vào khoảng trống quả địa cầu hay vùng tối sẽ bị trừ chỉ số!",
+        prompt: {
+          lukas: "Nhìn lại chặng đường từ một Berlin bị chia cắt tới một thế giới hướng về hợp tác sau Chiến tranh lạnh, bài học lớn nhất cho các quốc gia đang phát triển như Việt Nam là gì?",
+          hannah: "Từ góc nhìn của một nhân chứng lịch sử chứng kiến Chiến tranh lạnh khép lại, sự kiện Bức tường Berlin sụp đổ gợi mở bài học gì cho vị thế của Việt Nam trong xu thế toàn cầu hóa?"
+        },
+        choices: [
+          {
+            key: "A",
+            text: "Kiên trì đường lối đối ngoại độc lập, tự chủ, hòa bình, đa phương hóa, đa dạng hóa; chủ động hội nhập quốc tế sâu rộng và giải quyết bất đồng bằng đối thoại.",
+            correct: true,
+            delta: { safety: 10, trust: 12, truth: 12 },
+            feedback: "Hoàn toàn chính xác! Sau Chiến tranh lạnh, Việt Nam đã phá thế bao vây cấm vận, bình thường hóa quan hệ với các nước lớn, gia nhập ASEAN, WTO và trở thành đối tác tin cậy của cộng đồng quốc tế."
+          },
+          {
+            key: "B",
+            text: "Đóng cửa tự cô lập, cắt đứt giao thương và hợp tác khoa học với bên ngoài để tránh cạnh tranh.",
+            correct: false,
+            delta: { safety: -8, trust: -10, truth: -8 },
+            feedback: "Tự cô lập sẽ khiến đất nước tụt hậu và bỏ lỡ cơ hội phát triển trong thời đại hội nhập."
+          },
+          {
+            key: "C",
+            text: "Phụ thuộc hoàn toàn vào một cực quyền lực duy nhất và từ bỏ bản sắc văn hóa dân tộc.",
+            correct: false,
+            delta: { safety: -8, trust: -8, truth: -10 },
+            feedback: "Việt Nam luôn kiên định nguyên tắc độc lập, tự chủ và hội nhập nhưng không hòa tan."
+          }
+        ],
+        material: {
+          icon: "🌉",
+          name: "Nhịp Cầu Đa Phương & Hội Nhập",
+          sub: "Kết nối Berlin 1989 – Việt Nam hôm nay",
+          desc: "Biểu tượng cho xu thế hòa bình, đối thoại và hợp tác quốc tế sau Chiến tranh lạnh — nền tảng giúp Việt Nam vươn mình mạnh mẽ."
+        }
+      }
+    ];
+
+    // =========================================================================
+    // 2. HỆ THỐNG ÂM THANH ĐA NỀN TẢNG (HỖ TRỢ MỞ KHÓA TRÊN ĐIỆN THOẠI & IOS)
+    // =========================================================================
+    let audioCtx = null;
+    let masterGain = null;
+    let bgmInterval = null;
+    let isMusicPlaying = false;
+    let masterVolume = 0.75;
+    let audioUnlocked = false;
+    let html5UnlockDataUrl = null;
+
+    function buildTinyWavDataUrl() {
+      if (html5UnlockDataUrl) return html5UnlockDataUrl;
+      const sampleRate = 8000;
+      const numSamples = 800;
+      const buffer = new ArrayBuffer(44 + numSamples * 2);
+      const view = new DataView(buffer);
+      const writeStr = (off, str) => {
+        for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i));
+      };
+      writeStr(0, "RIFF");
+      view.setUint32(4, 36 + numSamples * 2, true);
+      writeStr(8, "WAVE");
+      writeStr(12, "fmt ");
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, "data");
+      view.setUint32(40, numSamples * 2, true);
+      for (let i = 0; i < numSamples; i++) {
+        view.setInt16(44 + i * 2, 0, true);
+      }
+      let binary = "";
+      const bytes = new Uint8Array(buffer);
+      for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+      html5UnlockDataUrl = "data:audio/wav;base64," + btoa(binary);
+      return html5UnlockDataUrl;
+    }
+
+    function ensureAudioEngine() {
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return null;
+        if (!audioCtx) {
+          audioCtx = new AudioContextClass();
+          masterGain = audioCtx.createGain();
+          masterGain.gain.value = masterVolume;
+          masterGain.connect(audioCtx.destination);
+        }
+        return audioCtx;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function unlockMobileAudio() {
+      const ctx = ensureAudioEngine();
+      if (ctx && ctx.state === "suspended") {
+        ctx.resume().catch(() => {});
+      }
+      if (!audioUnlocked) {
+        try {
+          if (ctx) {
+            const silentBuffer = ctx.createBuffer(1, 1, 22050);
+            const source = ctx.createBufferSource();
+            source.buffer = silentBuffer;
+            source.connect(ctx.destination);
+            source.start(0);
+          }
+          const el = new Audio(buildTinyWavDataUrl());
+          el.volume = 0.01;
+          el.play().catch(() => {});
+          audioUnlocked = true;
+        } catch (e) {}
+      }
+    }
+
+    ["touchstart", "pointerdown", "click", "keydown"].forEach(evt => {
+      window.addEventListener(evt, unlockMobileAudio, { passive: true });
+    });
+
+    function playTone(freq, duration = 0.18, type = "sine", vol = 0.25, delay = 0) {
+      const ctx = ensureAudioEngine();
+      if (!ctx || masterVolume <= 0.01) return;
+      if (ctx.state === "suspended") ctx.resume().catch(() => {});
+      const now = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(Math.max(0.001, vol), now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      osc.connect(gain);
+      gain.connect(masterGain);
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    }
+
+    function playScanSuccessSfx() {
+      playTone(587.33, 0.14, "triangle", 0.28, 0);
+      playTone(880.0, 0.22, "sine", 0.26, 0.07);
+    }
+
+    function playScanErrorSfx() {
+      playTone(165, 0.16, "sawtooth", 0.24, 0);
+      playTone(130, 0.22, "sawtooth", 0.22, 0.08);
+    }
+
+    function playJumpSfx() {
+      playTone(330, 0.09, "square", 0.16, 0);
+      playTone(520, 0.14, "triangle", 0.18, 0.05);
+    }
+
+    function playHammerSfx(isFinalBreak = false) {
+      playTone(110, 0.22, "sawtooth", 0.35, 0);
+      playTone(75, 0.28, "triangle", 0.38, 0.02);
+      if (isFinalBreak) {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+          playTone(f, 0.35, "triangle", 0.25, 0.12 + idx * 0.08);
+        });
+      } else {
+        playTone(740, 0.16, "sine", 0.2, 0.08);
+      }
+    }
+
+    function playTestTone() {
+      unlockMobileAudio();
+      playTone(523.25, 0.15, "triangle", 0.3, 0);
+      playTone(659.25, 0.15, "triangle", 0.3, 0.12);
+      playTone(783.99, 0.25, "triangle", 0.3, 0.24);
+      showToast("🔊 Đã phát âm thanh kiểm tra (trên iPhone hãy tắt nút gạt im lặng bên sườn).");
+    }
+
+    function toggleBackgroundMusic() {
+      unlockMobileAudio();
+      isMusicPlaying = !isMusicPlaying;
+      const btn = document.getElementById("btn-toggle-music");
+      const icon = document.getElementById("music-icon");
+      const label = document.getElementById("music-label");
+
+      if (isMusicPlaying) {
+        btn.classList.remove("bg-emerald-500");
+        btn.classList.add("bg-amber-400");
+        icon.textContent = "❚❚";
+        label.textContent = "Tắt nhạc";
+        const notes = [220, 261.63, 329.63, 293.66, 220, 246.94, 329.63, 392.0];
+        let step = 0;
+        bgmInterval = setInterval(() => {
+          if (!isMusicPlaying) return;
+          playTone(notes[step % notes.length], 0.42, "sine", 0.12, 0);
+          step++;
+        }, 520);
+      } else {
+        btn.classList.remove("bg-amber-400");
+        btn.classList.add("bg-emerald-500");
+        icon.textContent = "▶";
+        label.textContent = "Bật nhạc";
+        if (bgmInterval) {
+          clearInterval(bgmInterval);
+          bgmInterval = null;
+        }
+      }
+    }
+
+    function updateVolume(val) {
+      masterVolume = Math.max(0, Math.min(1, Number(val) / 100));
+      if (masterGain && audioCtx) {
+        masterGain.gain.setValueAtTime(masterVolume, audioCtx.currentTime);
+      }
+    }
+
+    // =========================================================================
+    // 3. TRẠNG THÁI TRÒ CHƠI & TIỆN ÍCH GIAO DIỆN
+    // =========================================================================
+    let selectedRole = "lukas";
+    let playerName = "Khách tham quan";
+    let currentStageIdx = 0;
+    let stats = { safety: 75, trust: 65, truth: 60 };
+    let collectedMaterials = [];
+    let stageQuestionAnswered = false;
+    let stageChallengeDone = false;
+    let isPovExpanded = false;
+
+    // Trạng thái tương tác Canvas
+    let povCanvas = null;
+    let povCtx = null;
+    let animFrameId = null;
+    let sceneStartTime = performance.now();
+    let scanPoints = [];
+    let missMarkers = [];
+    let scannedFeatureIds = new Set();
+    let wallHits = [];
+    let fireworks = [];
+
+    // Trạng thái mini-game Cửa 1-1 (Platformer nhảy né đèn pha)
+    const p1State = {
+      playerX: 48,
+      playerY: 0,
+      vy: 0,
+      onGround: true,
+      facing: 1,
+      moveLeft: false,
+      moveRight: false,
+      worldWidth: 1650,
+      cameraX: 0,
+      stars: 0,
+      coins: [
+        { x: 240, yOffset: 64, collected: false },
+        { x: 520, yOffset: 78, collected: false },
+        { x: 860, yOffset: 64, collected: false },
+        { x: 1180, yOffset: 82, collected: false },
+        { x: 1440, yOffset: 64, collected: false }
+      ],
+      barbedWires: [
+        { x: 340, w: 34, h: 24 },
+        { x: 680, w: 38, h: 26 },
+        { x: 1030, w: 36, h: 24 },
+        { x: 1330, w: 40, h: 26 }
+      ],
+      searchlights: [
+        { towerX: 480, baseAngle: Math.PI * 0.56, swing: 0.42, speed: 1.55, phase: 0 },
+        { towerX: 950, baseAngle: Math.PI * 0.52, swing: 0.45, speed: 1.85, phase: 1.9 },
+        { towerX: 1380, baseAngle: Math.PI * 0.55, swing: 0.38, speed: 1.65, phase: 3.4 }
+      ],
+      witnesses: [
+        { x: 170, line: "Mới hôm qua còn chung phố, sáng nay đã thành 2 thế giới!" },
+        { x: 780, line: "Coi chừng chùm đèn pha tháp canh quét qua mặt đường!" },
+        { x: 1250, line: "Cửa ga U-Bahn ngay phía trước — nhảy qua rào gai cuối cùng!" }
+      ],
+      goalX: 1560,
+      invulnUntil: 0
+    };
+
+    function resetP1State() {
+      p1State.playerX = 48;
+      p1State.playerY = 0;
+      p1State.vy = 0;
+      p1State.onGround = true;
+      p1State.facing = 1;
+      p1State.moveLeft = false;
+      p1State.moveRight = false;
+      p1State.cameraX = 0;
+      p1State.stars = 0;
+      p1State.invulnUntil = 0;
+      p1State.coins.forEach(c => (c.collected = false));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast-banner");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.add("hidden"), 2800);
+    }
+
+    function clampStat(v) {
+      return Math.max(0, Math.min(100, Math.round(v)));
+    }
+
+    function updateStatBars() {
+      document.getElementById("stat-safety-val").textContent = stats.safety + "%";
+      document.getElementById("stat-safety-bar").style.width = stats.safety + "%";
+      document.getElementById("stat-trust-val").textContent = stats.trust + "%";
+      document.getElementById("stat-trust-bar").style.width = stats.trust + "%";
+      document.getElementById("stat-truth-val").textContent = stats.truth + "%";
+      document.getElementById("stat-truth-bar").style.width = stats.truth + "%";
+    }
+
+    function selectCharacter(role) {
+      selectedRole = role;
+      const lukasCard = document.getElementById("card-lukas");
+      const hannahCard = document.getElementById("card-hannah");
+      const badgeLukas = document.getElementById("badge-lukas");
+      const badgeHannah = document.getElementById("badge-hannah");
+
+      if (role === "lukas") {
+        lukasCard.classList.replace("border-gray-800", "border-amber-400");
+        hannahCard.classList.replace("border-amber-400", "border-gray-800");
+        badgeLukas.className = "px-2.5 py-0.5 rounded-full bg-amber-400 text-gray-950 text-xs font-extrabold";
+        badgeLukas.textContent = "Đang chọn ✓";
+        badgeHannah.className = "px-2.5 py-0.5 rounded-full bg-gray-800 text-gray-400 text-xs font-bold";
+        badgeHannah.textContent = "Chọn vai này";
+      } else {
+        hannahCard.classList.replace("border-gray-800", "border-amber-400");
+        lukasCard.classList.replace("border-amber-400", "border-gray-800");
+        badgeHannah.className = "px-2.5 py-0.5 rounded-full bg-amber-400 text-gray-950 text-xs font-extrabold";
+        badgeHannah.textContent = "Đang chọn ✓";
+        badgeLukas.className = "px-2.5 py-0.5 rounded-full bg-gray-800 text-gray-400 text-xs font-bold";
+        badgeLukas.textContent = "Chọn vai này";
+      }
+    }
+
+    function startGame() {
+      unlockMobileAudio();
+      const rawName = document.getElementById("player-name-input").value.trim();
+      playerName = rawName || "Khách tham quan";
+      currentStageIdx = 0;
+      stats = { safety: 75, trust: 65, truth: 60 };
+      collectedMaterials = [];
+      document.getElementById("backpack-count").textContent = "0/6";
+
+      const roleBadge = document.getElementById("active-role-badge");
+      if (selectedRole === "lukas") {
+        roleBadge.className = "px-2.5 py-1 rounded-lg bg-red-500/20 border border-red-400/40 text-red-300 text-xs font-mono-tech font-bold";
+        roleBadge.textContent = "LUKAS • ĐÔNG BERLIN";
+      } else {
+        roleBadge.className = "px-2.5 py-1 rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-300 text-xs font-mono-tech font-bold";
+        roleBadge.textContent = "HANNAH • TÂY BERLIN";
+      }
+      document.getElementById("player-display-tag").textContent = "Nhân chứng: " + playerName;
+
+      document.getElementById("intro-screen").classList.add("hidden");
+      document.getElementById("summary-screen").classList.add("hidden");
+      document.getElementById("game-screen").classList.remove("hidden");
+
+      updateStatBars();
+      renderStage();
+    }
+
+    function playOtherRoleKeepingName() {
+      selectedRole = selectedRole === "lukas" ? "hannah" : "lukas";
+      selectCharacter(selectedRole);
+      startGame();
+    }
+
+    function restartAll() {
+      if (isPovExpanded) togglePovFullscreen(false);
+      document.getElementById("game-screen").classList.add("hidden");
+      document.getElementById("summary-screen").classList.add("hidden");
+      document.getElementById("intro-screen").classList.remove("hidden");
+      document.getElementById("overall-progress-bar").style.width = "0%";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // =========================================================================
+    // 4. PHÓNG TO / THU NHỎ KHUNG TRÒ CHƠI & LUỒNG MỞ KHÓA CÂU HỎI
+    // =========================================================================
+    function togglePovFullscreen(forceState) {
+      const nextState = typeof forceState === "boolean" ? forceState : !isPovExpanded;
+      isPovExpanded = nextState;
+
+      const col = document.getElementById("challenge-column");
+      const viewport = document.getElementById("pov-viewport-box");
+      const icon = document.getElementById("expand-pov-icon");
+      const label = document.getElementById("expand-pov-label");
+
+      if (isPovExpanded) {
+        col.className = "fixed inset-0 z-40 bg-[#0b0d12] p-2.5 sm:p-4 flex flex-col justify-between gap-2 overflow-y-auto";
+        viewport.className = "relative rounded-xl overflow-hidden border-2 border-amber-400/70 bg-black flex-1 min-h-[62vh] w-full";
+        icon.textContent = "✕";
+        label.textContent = "Thu nhỏ";
+        document.body.style.overflow = "hidden";
+      } else {
+        col.className = stageChallengeDone
+          ? "lg:col-span-6 bg-[#161920] border border-gray-800 rounded-2xl p-3.5 sm:p-4 shadow-xl space-y-3 transition-all"
+          : "bg-[#161920] border border-gray-800 rounded-2xl p-3.5 sm:p-4 shadow-xl space-y-3 transition-all";
+        viewport.className = "relative rounded-xl overflow-hidden border border-gray-700/80 bg-black aspect-[16/10] sm:aspect-[16/9]";
+        icon.textContent = "⛶";
+        label.textContent = "Phóng to";
+        document.body.style.overflow = "";
+      }
+
+      requestAnimationFrame(() => {
+        if (povCanvas) {
+          const rect = povCanvas.getBoundingClientRect();
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          povCanvas.width = Math.max(320, Math.floor(rect.width * dpr));
+          povCanvas.height = Math.max(200, Math.floor(rect.height * dpr));
+        }
+      });
+    }
+
+    function renderStage() {
+      const stage = STAGES_DATA[currentStageIdx];
+      stageQuestionAnswered = false;
+      stageChallengeDone = false;
+      scanPoints = [];
+      missMarkers = [];
+      scannedFeatureIds.clear();
+      wallHits = [];
+      fireworks = [];
+      sceneStartTime = performance.now();
+
+      if (isPovExpanded) {
+        togglePovFullscreen(false);
+      }
+
+      // Ẩn hoàn toàn khung câu hỏi khi mới vào thử thách
+      const mainGrid = document.getElementById("stage-main-grid");
+      const col = document.getElementById("challenge-column");
+      const qPanel = document.getElementById("question-panel");
+      mainGrid.className = "grid grid-cols-1 gap-4 items-start";
+      col.className = "bg-[#161920] border border-gray-800 rounded-2xl p-3.5 sm:p-4 shadow-xl space-y-3 transition-all";
+      qPanel.classList.add("hidden");
+
+      // Cập nhật header chặng
+      document.getElementById("stage-counter-text").textContent = `Chặng ${stage.id} / ${STAGES_DATA.length}`;
+      document.getElementById("overall-progress-bar").style.width = `${((currentStageIdx) / STAGES_DATA.length) * 100}%`;
+      document.getElementById("hud-rec-label").textContent = stage.sceneType === "platformer1961" ? "CỬA 1-1 • 13/08/1961" : "REC 16MM POV";
+      document.getElementById("hud-coords").textContent = stage.coords;
+      document.getElementById("pov-subtitle-box").textContent = stage.subtitle;
+
+      // Bật/tắt nút điều khiển bên trong màn hình cho Cửa 1-1
+      const p1Controls = document.getElementById("platformer-overlay-controls");
+      const subBox = document.getElementById("pov-subtitle-box");
+      if (stage.sceneType === "platformer1961") {
+        resetP1State();
+        p1Controls.classList.remove("hidden");
+        subBox.className = "pointer-events-none absolute top-11 left-2.5 right-2.5 px-2.5 py-1.5 rounded-lg bg-black/75 border border-amber-400/50 text-center text-[11px] sm:text-xs text-amber-100 leading-snug";
+      } else {
+        p1Controls.classList.add("hidden");
+        subBox.className = "pointer-events-none absolute bottom-3 left-3 right-3 px-3 py-2 rounded-xl bg-black/80 border border-amber-400/40 text-center text-xs sm:text-sm text-gray-100 leading-snug transition-all";
+      }
+
+      // Chuẩn bị nội dung câu hỏi (sẽ hiện ra sau khi hoàn thành thử thách)
+      document.getElementById("stage-location-tag").textContent = "📍 " + stage.location;
+      document.getElementById("stage-mode-badge").textContent = stage.modeLabel;
+      document.getElementById("stage-title").textContent = stage.title;
+      document.getElementById("stage-prompt").textContent = stage.prompt[selectedRole];
+
+      const choicesBox = document.getElementById("choices-container");
+      choicesBox.innerHTML = "";
+      stage.choices.forEach((choice, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.id = `choice-btn-${idx}`;
+        btn.onclick = () => handleChoiceClick(idx);
+        btn.className = "w-full text-left p-3.5 sm:p-4 rounded-xl bg-white hover:bg-amber-50 border-2 border-gray-300 hover:border-amber-500 transition flex items-start gap-3 shadow-sm active:scale-[0.99]";
+        btn.innerHTML = `
+          <span class="w-7 h-7 rounded-lg bg-gray-900 text-amber-300 font-mono-tech font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">${choice.key}</span>
+          <span class="text-xs sm:text-sm font-medium text-gray-900 leading-relaxed">${choice.text}</span>
+        `;
+        choicesBox.appendChild(btn);
+      });
+
+      document.getElementById("feedback-box").classList.add("hidden");
+      document.getElementById("btn-next-stage").classList.add("hidden");
+
+      renderClueVerificationBox();
+      initPovCanvas();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function unlockStageQuestion() {
+      if (stageChallengeDone) return;
+      stageChallengeDone = true;
+
+      if (isPovExpanded) {
+        togglePovFullscreen(false);
+      }
+
+      const mainGrid = document.getElementById("stage-main-grid");
+      const col = document.getElementById("challenge-column");
+      const qPanel = document.getElementById("question-panel");
+
+      mainGrid.className = "grid grid-cols-1 lg:grid-cols-12 gap-4 items-start";
+      col.className = "lg:col-span-6 bg-[#161920] border border-gray-800 rounded-2xl p-3.5 sm:p-4 shadow-xl space-y-3 transition-all";
+      qPanel.classList.remove("hidden");
+
+      renderClueVerificationBox();
+      setTimeout(() => {
+        qPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 150);
+    }
+
+    function handleChoiceClick(choiceIdx) {
+      if (stageQuestionAnswered) return;
+      const stage = STAGES_DATA[currentStageIdx];
+      const choice = stage.choices[choiceIdx];
+      stageQuestionAnswered = true;
+
+      stats.safety = clampStat(stats.safety + choice.delta.safety);
+      stats.trust = clampStat(stats.trust + choice.delta.trust);
+      stats.truth = clampStat(stats.truth + choice.delta.truth);
+      updateStatBars();
+
+      stage.choices.forEach((c, i) => {
+        const btn = document.getElementById(`choice-btn-${i}`);
+        btn.disabled = true;
+        if (c.correct) {
+          btn.className = "w-full text-left p-3.5 sm:p-4 rounded-xl bg-emerald-50 border-2 border-emerald-600 flex items-start gap-3 shadow-sm";
+        } else if (i === choiceIdx) {
+          btn.className = "w-full text-left p-3.5 sm:p-4 rounded-xl bg-red-50 border-2 border-red-500 flex items-start gap-3 shadow-sm";
+        } else {
+          btn.className = "w-full text-left p-3.5 sm:p-4 rounded-xl bg-gray-100 border border-gray-300 opacity-60 flex items-start gap-3";
+        }
+      });
+
+      const fbBox = document.getElementById("feedback-box");
+      const fbTitle = document.getElementById("feedback-title");
+      const fbText = document.getElementById("feedback-text");
+      fbBox.classList.remove("hidden");
+
+      if (choice.correct) {
+        playScanSuccessSfx();
+        fbBox.className = "rounded-xl p-4 border-2 border-emerald-500 bg-emerald-50 text-sm leading-relaxed space-y-1.5";
+        fbTitle.className = "font-extrabold text-base text-emerald-800";
+        fbTitle.textContent = "✓ Phân tích lịch sử chính xác!";
+      } else {
+        playScanErrorSfx();
+        fbBox.className = "rounded-xl p-4 border-2 border-amber-500 bg-amber-50 text-sm leading-relaxed space-y-1.5";
+        fbTitle.className = "font-extrabold text-base text-amber-900";
+        fbTitle.textContent = "💡 Góc nhìn lịch sử cần lưu ý:";
+      }
+      fbText.textContent = choice.feedback;
+
+      // Lưu vật liệu sa bàn của chặng & mở thẻ nhận vật liệu
+      if (!collectedMaterials.some(m => m.name === stage.material.name)) {
+        collectedMaterials.push(stage.material);
+        document.getElementById("backpack-count").textContent = `${collectedMaterials.length}/6`;
+      }
+
+      const nextBtn = document.getElementById("btn-next-stage");
+      nextBtn.classList.remove("hidden");
+      nextBtn.textContent = currentStageIdx < STAGES_DATA.length - 1
+        ? `Tiếp tục sang Chặng ${currentStageIdx + 2} →`
+        : "Hoàn thành & Nhận Thẻ Chứng Nhận Nhân Chứng →";
+
+      openMaterialSuccessModal(stage.material, collectedMaterials.length);
+    }
+
+    function openMaterialSuccessModal(material, count) {
+      document.getElementById("mat-modal-index").textContent = `${count}/6`;
+      document.getElementById("mat-modal-icon").textContent = material.icon;
+      document.getElementById("mat-modal-name").textContent = material.name;
+      document.getElementById("mat-modal-sub").textContent = material.sub;
+      document.getElementById("mat-modal-desc").textContent = material.desc;
+      document.getElementById("material-modal").classList.remove("hidden");
+    }
+
+    function closeMaterialModal() {
+      document.getElementById("material-modal").classList.add("hidden");
+    }
+
+    function openBackpackModal() {
+      const list = document.getElementById("backpack-items-list");
+      if (collectedMaterials.length === 0) {
+        list.innerHTML = `<p class="text-xs sm:text-sm text-gray-400 text-center py-6">Balô chưa có vật liệu nào. Hãy hoàn thành từng chặng để thu thập đủ 6 vật liệu sa bàn!</p>`;
+      } else {
+        list.innerHTML = collectedMaterials.map((m, i) => `
+          <div class="bg-[#10131a] border border-gray-800 rounded-xl p-3 flex items-start gap-3">
+            <div class="w-10 h-10 rounded-lg bg-amber-400/15 border border-amber-400/40 flex items-center justify-center text-xl shrink-0">${m.icon}</div>
+            <div>
+              <div class="text-xs font-mono-tech text-amber-300 font-bold">Vật liệu #${i + 1}</div>
+              <div class="text-sm font-extrabold text-white">${m.name}</div>
+              <p class="text-xs text-gray-300 mt-1 leading-relaxed">${m.desc}</p>
+            </div>
+          </div>
+        `).join("");
+      }
+      document.getElementById("backpack-modal").classList.remove("hidden");
+    }
+
+    function closeBackpackModal() {
+      document.getElementById("backpack-modal").classList.add("hidden");
+    }
+
+    function goNextStage() {
+      if (currentStageIdx < STAGES_DATA.length - 1) {
+        currentStageIdx++;
+        renderStage();
+      } else {
+        showSummaryScreen();
+      }
+    }
+
+    function showSummaryScreen() {
+      document.getElementById("overall-progress-bar").style.width = "100%";
+      document.getElementById("game-screen").classList.add("hidden");
+      document.getElementById("summary-screen").classList.remove("hidden");
+
+      const roleLabel = selectedRole === "lukas"
+        ? "Lukas Weber (Sinh viên Đông Berlin)"
+        : "Hannah Becker (Phóng viên Tây Berlin)";
+
+      document.getElementById("cert-player-name").textContent = playerName.toUpperCase();
+      document.getElementById("cert-role-subtitle").textContent = `Góc nhìn: ${roleLabel} • Đã thu thập ${collectedMaterials.length}/6 vật liệu sa bàn`;
+      document.getElementById("sum-safety").textContent = stats.safety + "%";
+      document.getElementById("sum-trust").textContent = stats.trust + "%";
+      document.getElementById("sum-truth").textContent = stats.truth + "%";
+
+      const avg = Math.round((stats.safety + stats.trust + stats.truth) / 3);
+      const epiTitle = document.getElementById("epilogue-title");
+      const epiBody = document.getElementById("epilogue-body");
+
+      if (avg >= 80) {
+        epiTitle.textContent = `✨ Hồi kết Xuất Sắc dành cho ${playerName}`;
+        epiBody.textContent = selectedRole === "lukas"
+          ? `Sau 28 năm chứng kiến thành phố bị chia cắt từ đêm 13/08/1961, ${playerName} cùng Lukas Weber đã giữ vững tinh thần bất bạo động với ngọn nến Leipzig, bước qua cửa khẩu Bornholmer đêm 09/11/1989 và biến mảnh bê tông Cổng Brandenburg thành nhịp cầu hòa bình cho thế hệ hôm nay.`
+          : `Với ống kính trung thực và bản lĩnh dấn thân suốt từ 1961 đến 1989, ${playerName} cùng phóng viên Hannah Becker đã lưu giữ những tư liệu vô giá về Bức tường Berlin, góp phần phá bỏ 'bức tường trong tâm trí' và lan tỏa tinh thần đối thoại, hợp tác quốc tế.`;
+      } else {
+        epiTitle.textContent = `📜 Hồi kết Nhân Chứng dành cho ${playerName}`;
+        epiBody.textContent = `${playerName} đã đi trọn 6 chặng lịch sử từ đêm rào chắn 13/08/1961 tới ngày Bức tường Berlin sụp đổ và hội nhập hiện đại. Dù trải qua nhiều thử thách căng thẳng tại hiện trường, hành trình của bạn đã chứng minh rằng không một bức tường bê tông nào có thể ngăn cản khát vọng hòa bình và đoàn tụ của con người.`;
+      }
+
+      playHammerSfx(true);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // =========================================================================
+    // 5. ENGINE CANVAS 16MM POV + CỬA 1-1 PLATFORMER + ĐỤC TƯỜNG TRÒN PHÁO HOA
+    // =========================================================================
+    function initPovCanvas() {
+      povCanvas = document.getElementById("pov-canvas");
+      if (!povCanvas) return;
+      povCtx = povCanvas.getContext("2d");
+
+      const resize = () => {
+        if (!povCanvas) return;
+        const rect = povCanvas.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        povCanvas.width = Math.max(320, Math.floor(rect.width * dpr));
+        povCanvas.height = Math.max(200, Math.floor(rect.height * dpr));
+      };
+      resize();
+      window.onresize = resize;
+
+      povCanvas.onpointerdown = (e) => {
+        unlockMobileAudio();
+        handleCanvasInteract(e);
+      };
+
+      if (animFrameId) cancelAnimationFrame(animFrameId);
+      renderPovLoop();
+    }
+
+    function replayScene() {
+      sceneStartTime = performance.now();
+      scanPoints = [];
+      missMarkers = [];
+      scannedFeatureIds.clear();
+      wallHits = [];
+      fireworks = [];
+      if (STAGES_DATA[currentStageIdx].sceneType === "platformer1961") {
+        resetP1State();
+      }
+      renderClueVerificationBox();
+      showToast("↻ Đã phát lại cảnh hiện trường!");
+    }
+
+    // Gắn sự kiện nút điều khiển Cửa 1-1 (cảm ứng + chuột + bàn phím)
+    function bindPlatformerButtons() {
+      const btnLeft = document.getElementById("btn-run-left");
+      const btnRight = document.getElementById("btn-run-right");
+      const btnJump = document.getElementById("btn-jump");
+
+      const triggerJump = () => {
+        unlockMobileAudio();
+        if (STAGES_DATA[currentStageIdx]?.sceneType !== "platformer1961") return;
+        if (p1State.onGround) {
+          p1State.vy = -12.8;
+          p1State.onGround = false;
+          playJumpSfx();
+        }
+      };
+
+      btnLeft.onpointerdown = (e) => { e.preventDefault(); unlockMobileAudio(); p1State.moveLeft = true; p1State.facing = -1; };
+      btnLeft.onpointerup = btnLeft.onpointerleave = btnLeft.onpointercancel = () => { p1State.moveLeft = false; };
+
+      btnRight.onpointerdown = (e) => { e.preventDefault(); unlockMobileAudio(); p1State.moveRight = true; p1State.facing = 1; };
+      btnRight.onpointerup = btnRight.onpointerleave = btnRight.onpointercancel = () => { p1State.moveRight = false; };
+
+      btnJump.onpointerdown = (e) => { e.preventDefault(); triggerJump(); };
+
+      window.addEventListener("keydown", (e) => {
+        if (STAGES_DATA[currentStageIdx]?.sceneType !== "platformer1961") return;
+        if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") { p1State.moveLeft = true; p1State.facing = -1; }
+        if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") { p1State.moveRight = true; p1State.facing = 1; }
+        if (e.key === "ArrowUp" || e.key === "w" || e.key === "W" || e.key === " ") { e.preventDefault(); triggerJump(); }
+      });
+      window.addEventListener("keyup", (e) => {
+        if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") p1State.moveLeft = false;
+        if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") p1State.moveRight = false;
+      });
+    }
+    bindPlatformerButtons();
+
+    // Nhận diện từng chi tiết riêng biệt (mỗi chi tiết chỉ tính 1 lần duy nhất)
+    function detectFeatureIdAt(sceneType, nx, ny) {
+      if (sceneType === "leipzigCandle") {
+        // 3 cụm nến chính trên khung hình
+        if (Math.hypot(nx - 0.30, ny - 0.56) < 0.09) return { id: "candle_left", label: "Ngọn nến đoàn sinh viên" };
+        if (Math.hypot(nx - 0.50, ny - 0.50) < 0.09) return { id: "candle_center", label: "Ngọn nến quảng trường St. Nicholas" };
+        if (Math.hypot(nx - 0.70, ny - 0.56) < 0.09) return { id: "candle_right", label: "Ngọn nến khẩu hiệu 'Wir sind das Volk'" };
+        return null;
+      }
+      if (sceneType === "bornholmerGate") {
+        // 1: Trụ bốt gác bên trái | 2: Thanh chắn barie nâng chéo | 3: Dải đèn dòng người
+        if (nx >= 0.14 && nx <= 0.25 && ny >= 0.36 && ny <= 0.72) return { id: "gate_booth", label: "Trụ bốt gác cửa khẩu Bornholmer" };
+        if (nx >= 0.19 && nx <= 0.45 && ny >= 0.14 && ny <= 0.44) return { id: "gate_barrier", label: "Thanh chắn barie nâng lên lúc 23h30" };
+        if (nx >= 0.27 && nx <= 0.84 && ny >= 0.45 && ny <= 0.67) return { id: "gate_crowd", label: "Dòng người Đông – Tây Berlin ùa qua biên giới" };
+        return null;
+      }
+      if (sceneType === "echoChamber2026") {
+        // 3 vòng sóng đồng tâm ở trung tâm
+        const d = Math.hypot(nx - 0.50, ny - 0.50);
+        if (d <= 0.09) return { id: "echo_inner", label: "Lõi thuật toán lọc thông tin" };
+        if (d > 0.09 && d <= 0.18) return { id: "echo_mid", label: "Vòng lặp định kiến 'Mauer im Kopf'" };
+        if (d > 0.18 && d <= 0.28) return { id: "echo_outer", label: "Ranh giới buồng vang mạng xã hội" };
+        return null;
+      }
+      if (sceneType === "modernBridge") {
+        // Chỉ tính 3 sợi dây cáp treo dọc nối từ võng cáp xuống mặt cầu (bấm vào quả địa cầu trống sẽ không tính)
+        if (Math.abs(nx - 0.34) < 0.045 && ny >= 0.38 && ny <= 0.66) return { id: "cable_1", label: "Dây cáp 1: Ký ức Berlin 1989" };
+        if (Math.abs(nx - 0.50) < 0.045 && ny >= 0.43 && ny <= 0.66) return { id: "cable_2", label: "Dây cáp 2: Xu thế đa cực & đối thoại" };
+        if (Math.abs(nx - 0.66) < 0.045 && ny >= 0.38 && ny <= 0.66) return { id: "cable_3", label: "Dây cáp 3: Việt Nam chủ động hội nhập" };
+        return null;
+      }
+      return null;
+    }
+
+    function spawnFireworkBurst(x, y, count = 26) {
+      const palette = ["#facc15", "#f97316", "#38bdf8", "#4ade80", "#f472b6", "#ffffff"];
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.25;
+        const speed = 1.6 + Math.random() * 3.8;
+        fireworks.push({
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 0.8,
+          life: 1.0,
+          color: palette[i % palette.length],
+          size: 2.2 + Math.random() * 2.2
+        });
+      }
+    }
+
+    function handleCanvasInteract(e) {
+      if (!povCanvas) return;
+      const stage = STAGES_DATA[currentStageIdx];
+      if (stage.sceneType === "platformer1961") return; // Cửa 1-1 dùng nút điều khiển
+
+      const rect = povCanvas.getBoundingClientRect();
+      const nx = (e.clientX - rect.left) / rect.width;
+      const ny = (e.clientY - rect.top) / rect.height;
+
+      // CHẶNG 4: ĐỤC TƯỜNG TRÒN LỚN & BẮN PHÁO HOA
+      if (stage.sceneType === "reunify1990") {
+        if (wallHits.length >= 4) return;
+        // Mảng tường bê tông phủ graffiti cỡ lớn chiếm phần lớn khung hình (nx: 0.14..0.86, ny: 0.16..0.84)
+        const inWall = nx >= 0.14 && nx <= 0.86 && ny >= 0.16 && ny <= 0.84;
+        if (!inWall) {
+          missMarkers.push({ nx, ny, life: 1.0 });
+          stats.safety = clampStat(stats.safety - 3);
+          updateStatBars();
+          playScanErrorSfx();
+          showToast("⚠️ Bấm chệch ra góc tối ngoài mảng tường (-3% An toàn).");
+          return;
+        }
+
+        wallHits.push({ nx, ny, rNorm: 0.088 + Math.random() * 0.015 });
+        const px = nx * povCanvas.width;
+        const py = ny * povCanvas.height;
+        const isFinal = wallHits.length >= 4;
+        playHammerSfx(isFinal);
+        spawnFireworkBurst(px, py, isFinal ? 46 : 26);
+
+        if (isFinal) {
+          spawnFireworkBurst(povCanvas.width * 0.3, povCanvas.height * 0.28, 36);
+          spawnFireworkBurst(povCanvas.width * 0.7, povCanvas.height * 0.28, 36);
+          document.getElementById("pov-subtitle-box").textContent =
+            "1989–1990: Mảng tường đã vỡ hoàn toàn — mở lối đoàn tụ qua Cổng Brandenburg!";
+          showToast("🎆 Đục vỡ tường hoàn toàn! Câu hỏi tình huống đã mở khóa.");
+          unlockStageQuestion();
+        } else {
+          renderClueVerificationBox();
+        }
+        return;
+      }
+
+      // CÁC CHẶNG QUÉT KHUNG HÌNH (2, 3, 5, 6)
+      if (scannedFeatureIds.size >= 3) return;
+      const hit = detectFeatureIdAt(stage.sceneType, nx, ny);
+      if (!hit) {
+        missMarkers.push({ nx, ny, life: 1.0 });
+        stats.truth = clampStat(stats.truth - 3);
+        updateStatBars();
+        playScanErrorSfx();
+        showToast("⚠️ Chưa trúng chi tiết lịch sử trên khung hình (-3% Sự thật).");
+        return;
+      }
+
+      if (scannedFeatureIds.has(hit.id)) {
+        playScanErrorSfx();
+        showToast(`ℹ️ Chi tiết "${hit.label}" đã được quét rồi — hãy tìm chi tiết khác!`);
+        return;
+      }
+
+      scannedFeatureIds.add(hit.id);
+      scanPoints.push({ nx, ny, index: scannedFeatureIds.size, label: hit.label });
+      playScanSuccessSfx();
+      showToast(`✓ Đã khóa (${scannedFeatureIds.size}/3): ${hit.label}`);
+
+      if (scannedFeatureIds.size >= 3) {
+        unlockStageQuestion();
+      } else {
+        renderClueVerificationBox();
+      }
+    }
+
+    function renderClueVerificationBox() {
+      const stage = STAGES_DATA[currentStageIdx];
+      document.getElementById("widget-title").textContent = stage.widgetTitle;
+      document.getElementById("widget-desc").textContent = stage.widgetDesc;
+      const progEl = document.getElementById("widget-progress-text");
+      const statusEl = document.getElementById("widget-status-msg");
+
+      if (stage.sceneType === "platformer1961") {
+        const pct = Math.min(100, Math.round((p1State.playerX / p1State.goalX) * 100));
+        progEl.textContent = `Quãng đường: ${pct}% • ★ ${p1State.stars}`;
+        statusEl.textContent = stageChallengeDone
+          ? "✓ Đã vượt qua vòng vây đêm 13/08/1961! Hãy trả lời câu hỏi tình huống."
+          : "→ Chạy sang phải tới cổng ga U-Bahn, nhảy qua hàng rào đỏ và né chùm đèn pha!";
+      } else if (stage.sceneType === "reunify1990") {
+        const pct = Math.round((wallHits.length / 4) * 100);
+        progEl.textContent = `Tiến độ: ${pct}% (${wallHits.length}/4)`;
+        statusEl.textContent = stageChallengeDone
+          ? "✓ Mảng tường bê tông đã sụp đổ hoàn toàn! Hãy trả lời câu hỏi tình huống."
+          : `→ Còn ${4 - wallHits.length} nhát búa nữa để đục thủng hoàn toàn mảng tường graffiti.`;
+      } else {
+        const count = scannedFeatureIds.size;
+        const pct = Math.round((count / 3) * 100);
+        progEl.textContent = `Tiến độ: ${pct}% (${count}/3)`;
+        statusEl.textContent = stageChallengeDone
+          ? "✓ Đã quét đủ 3 chi tiết hiện trường! Hãy trả lời câu hỏi tình huống."
+          : `→ Hãy tự quan sát và chạm đúng ${3 - count} chi tiết lịch sử còn lại trên khung hình.`;
+      }
+    }
+
+    // Vòng lặp vẽ Canvas 60fps
+    function renderPovLoop() {
+      if (!povCanvas || !povCtx) return;
+      const w = povCanvas.width;
+      const h = povCanvas.height;
+      const now = performance.now();
+      const elapsedSec = (now - sceneStartTime) / 1000;
+      const stage = STAGES_DATA[currentStageIdx];
+
+      document.getElementById("hud-top-right").textContent =
+        "00:" + String(Math.floor(elapsedSec) % 60).padStart(2, "0");
+      document.getElementById("pov-progress-fill").style.width =
+        Math.min(100, ((elapsedSec % 15) / 15) * 100) + "%";
+
+      povCtx.clearRect(0, 0, w, h);
+
+      if (stage.sceneType === "platformer1961") {
+        updateAndDrawPlatformer1961(povCtx, w, h, now, elapsedSec);
+      } else if (stage.sceneType === "leipzigCandle") {
+        drawLeipzigScene(povCtx, w, h, elapsedSec);
+      } else if (stage.sceneType === "bornholmerGate") {
+        drawBornholmerScene(povCtx, w, h, elapsedSec);
+      } else if (stage.sceneType === "reunify1990") {
+        drawBrandenburgWallScene(povCtx, w, h, elapsedSec);
+      } else if (stage.sceneType === "echoChamber2026") {
+        drawEchoChamberScene(povCtx, w, h, elapsedSec);
+      } else if (stage.sceneType === "modernBridge") {
+        drawModernBridgeScene(povCtx, w, h, elapsedSec);
+      }
+
+      // Vẽ dấu tích xanh đã quét đúng & dấu X đỏ bấm nhầm
+      scanPoints.forEach(pt => {
+        const sx = pt.nx * w;
+        const sy = pt.ny * h;
+        povCtx.save();
+        povCtx.strokeStyle = "#38bdf8";
+        povCtx.lineWidth = Math.max(2.5, w * 0.004);
+        povCtx.beginPath();
+        povCtx.arc(sx, sy, Math.min(w, h) * 0.055, 0, Math.PI * 2);
+        povCtx.stroke();
+        povCtx.fillStyle = "#38bdf8";
+        povCtx.font = `bold ${Math.max(11, Math.round(w * 0.018))}px JetBrains Mono`;
+        povCtx.fillText(`#${pt.index}`, sx + Math.min(w, h) * 0.055, sy - 6);
+        povCtx.restore();
+      });
+
+      for (let i = missMarkers.length - 1; i >= 0; i--) {
+        const m = missMarkers[i];
+        m.life -= 0.018;
+        if (m.life <= 0) {
+          missMarkers.splice(i, 1);
+          continue;
+        }
+        const mx = m.nx * w;
+        const my = m.ny * h;
+        const sz = Math.min(w, h) * 0.03;
+        povCtx.save();
+        povCtx.globalAlpha = m.life;
+        povCtx.strokeStyle = "#ef4444";
+        povCtx.lineWidth = 3.2;
+        povCtx.beginPath();
+        povCtx.moveTo(mx - sz, my - sz);
+        povCtx.lineTo(mx + sz, my + sz);
+        povCtx.moveTo(mx + sz, my - sz);
+        povCtx.lineTo(mx - sz, my + sz);
+        povCtx.stroke();
+        povCtx.restore();
+      }
+
+      // Cập nhật & vẽ hạt pháo hoa
+      for (let i = fireworks.length - 1; i >= 0; i--) {
+        const p = fireworks[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.08;
+        p.life -= 0.018;
+        if (p.life <= 0) {
+          fireworks.splice(i, 1);
+          continue;
+        }
+        povCtx.save();
+        povCtx.globalAlpha = p.life;
+        povCtx.fillStyle = p.color;
+        povCtx.beginPath();
+        povCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        povCtx.fill();
+        povCtx.restore();
+      }
+
+      animFrameId = requestAnimationFrame(renderPovLoop);
+    }
+
+    // -------------------------------------------------------------------------
+    // CẢNH 1: CỬA 1-1 PLATFORMER NHẢY NÉ ĐÈN PHA THÁP CANH
+    // -------------------------------------------------------------------------
+    function updateAndDrawPlatformer1961(ctx, w, h, now, elapsedSec) {
+      const scale = Math.max(0.75, h / 320);
+      const groundY = h * 0.78;
+      const speed = 4.2 * scale;
+
+      if (!stageChallengeDone) {
+        if (p1State.moveLeft) p1State.playerX = Math.max(24, p1State.playerX - speed);
+        if (p1State.moveRight) p1State.playerX = Math.min(p1State.goalX + 20, p1State.playerX + speed);
+
+        p1State.vy += 0.65 * scale;
+        p1State.playerY += p1State.vy;
+        if (p1State.playerY >= 0) {
+          p1State.playerY = 0;
+          p1State.vy = 0;
+          p1State.onGround = true;
+        }
+      }
+
+      p1State.cameraX = Math.max(0, Math.min(p1State.worldWidth - w, p1State.playerX - w * 0.32));
+
+      // Nền trời đêm Berlin
+      ctx.fillStyle = "#0b101b";
+      ctx.fillRect(0, 0, w, h);
+
+      // Các tòa nhà nền với cửa sổ vàng ấm (giống ảnh 2 & 3)
+      for (let bx = 30; bx < p1State.worldWidth; bx += 190) {
+        const sx = bx - p1State.cameraX * 0.7;
+        const bw = 135;
+        const bh = h * 0.44;
+        const by = groundY - bh;
+        ctx.fillStyle = "#111827";
+        ctx.fillRect(sx, by, bw, bh);
+
+        ctx.fillStyle = "#facc15";
+        for (let wy = by + 24; wy < groundY - 45; wy += 52) {
+          ctx.fillRect(sx + 22, wy, 20, 24);
+          ctx.fillRect(sx + 84, wy, 20, 24);
+        }
+      }
+
+      // Mặt đường vàng cam đặc trưng
+      ctx.fillStyle = "#f59e0b";
+      ctx.fillRect(0, groundY, w, 8 * scale);
+      ctx.fillStyle = "#11141d";
+      ctx.fillRect(0, groundY + 8 * scale, w, h - groundY);
+
+      const pxScreen = p1State.playerX - p1State.cameraX;
+      const pyScreen = groundY + p1State.playerY;
+
+      // Đồng xu manh mối tròn màu cam
+      p1State.coins.forEach(c => {
+        if (c.collected) return;
+        const cx = c.x - p1State.cameraX;
+        const cy = groundY - c.yOffset * scale;
+        if (Math.hypot(pxScreen - cx, (pyScreen - 24 * scale) - cy) < 28 * scale) {
+          c.collected = true;
+          p1State.stars++;
+          stats.truth = clampStat(stats.truth + 2);
+          updateStatBars();
+          playScanSuccessSfx();
+          renderClueVerificationBox();
+        }
+        ctx.fillStyle = "#f59e0b";
+        ctx.beginPath();
+        ctx.arc(cx, cy, 11 * scale, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#fde68a";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      });
+
+      // Nhân chứng đứng ven đường kèm hộp thoại viền vàng
+      let activeQuote = "13/08/1961: Tránh chùm đèn pha tháp canh & nhảy qua rào dây thép gai tới cổng U-Bahn!";
+      p1State.witnesses.forEach(wit => {
+        const wx = wit.x - p1State.cameraX;
+        // Vẽ nhân chứng pixel
+        ctx.fillStyle = "#94a3b8";
+        ctx.fillRect(wx - 10 * scale, groundY - 36 * scale, 20 * scale, 24 * scale);
+        ctx.fillStyle = "#fed7aa";
+        ctx.fillRect(wx - 9 * scale, groundY - 52 * scale, 18 * scale, 16 * scale);
+        if (Math.abs(p1State.playerX - wit.x) < 110) {
+          activeQuote = wit.line;
+        }
+      });
+      document.getElementById("pov-subtitle-box").textContent = activeQuote;
+
+      // Hàng rào dây thép gai răng cưa màu đỏ (giống ảnh 3)
+      p1State.barbedWires.forEach(bw => {
+        const bx = bw.x - p1State.cameraX;
+        const rw = bw.w * scale;
+        const rh = bw.h * scale;
+        ctx.strokeStyle = "#ef4444";
+        ctx.lineWidth = 3 * scale;
+        ctx.beginPath();
+        ctx.moveTo(bx, groundY);
+        ctx.lineTo(bx + rw * 0.25, groundY - rh);
+        ctx.lineTo(bx + rw * 0.55, groundY);
+        ctx.lineTo(bx + rw * 0.85, groundY - rh);
+        ctx.lineTo(bx + rw, groundY);
+        ctx.stroke();
+
+        // Va chạm rào gai nếu không nhảy đủ cao
+        if (!stageChallengeDone && now > p1State.invulnUntil) {
+          if (Math.abs(pxScreen - (bx + rw * 0.5)) < rw * 0.45 && p1State.playerY > -rh * 0.72) {
+            p1State.invulnUntil = now + 1100;
+            p1State.playerX = Math.max(40, p1State.playerX - 75);
+            stats.safety = clampStat(stats.safety - 5);
+            updateStatBars();
+            playScanErrorSfx();
+            showToast("⚠️ Vướng hàng rào dây thép gai! Hãy bấm NHẢY vượt qua (-5% An toàn).");
+          }
+        }
+      });
+
+      // Chùm đèn pha tháp canh quét chéo từ trên cao xuống (giống ảnh 3)
+      p1State.searchlights.forEach(sl => {
+        const tx = sl.towerX - p1State.cameraX;
+        const angle = sl.baseAngle + Math.sin(elapsedSec * sl.speed + sl.phase) * sl.swing;
+        const beamLen = h * 1.15;
+        const hitGroundX = tx + Math.cos(angle) * (groundY / Math.sin(angle));
+
+        ctx.save();
+        ctx.fillStyle = "rgba(250, 204, 21, 0.22)";
+        ctx.beginPath();
+        ctx.moveTo(tx - 6, 0);
+        ctx.lineTo(tx + 6, 0);
+        ctx.lineTo(hitGroundX + 34 * scale, groundY);
+        ctx.lineTo(hitGroundX - 34 * scale, groundY);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        // Kiểm tra bị đèn pha rọi trúng
+        if (!stageChallengeDone && now > p1State.invulnUntil) {
+          if (Math.abs(pxScreen - hitGroundX) < 26 * scale) {
+            p1State.invulnUntil = now + 1200;
+            p1State.playerX = Math.max(40, p1State.playerX - 95);
+            stats.safety = clampStat(stats.safety - 6);
+            updateStatBars();
+            playScanErrorSfx();
+            showToast("🔦 Bị đèn pha lính gác rọi trúng! Chờ chùm đèn quét qua rồi chạy tiếp (-6% An toàn).");
+          }
+        }
+      });
+
+      // Cổng đích U-Bahn ở cuối màn
+      const gx = p1State.goalX - p1State.cameraX;
+      ctx.fillStyle = "#10b981";
+      ctx.fillRect(gx - 18 * scale, groundY - 64 * scale, 36 * scale, 64 * scale);
+      ctx.fillStyle = "#064e3b";
+      ctx.fillRect(gx - 11 * scale, groundY - 52 * scale, 22 * scale, 52 * scale);
+      ctx.fillStyle = "#a7f3d0";
+      ctx.font = `bold ${Math.round(10 * scale)}px JetBrains Mono`;
+      ctx.fillText("U-BAHN", gx - 18 * scale, groundY - 70 * scale);
+
+      // Vẽ nhân vật pixel Lukas / Hannah (giống ảnh 2 & 3)
+      const blink = now < p1State.invulnUntil && Math.floor(now / 90) % 2 === 0;
+      if (!blink) {
+        // Chân
+        ctx.fillStyle = "#0f172a";
+        ctx.fillRect(pxScreen - 8 * scale, pyScreen - 12 * scale, 6 * scale, 12 * scale);
+        ctx.fillRect(pxScreen + 2 * scale, pyScreen - 12 * scale, 6 * scale, 12 * scale);
+        // Áo (xanh rêu cho Lukas, xanh dương cho Hannah)
+        ctx.fillStyle = selectedRole === "lukas" ? "#3f6212" : "#0284c7";
+        ctx.fillRect(pxScreen - 12 * scale, pyScreen - 36 * scale, 24 * scale, 24 * scale);
+        // Khăn cổ vàng
+        ctx.fillStyle = "#f59e0b";
+        ctx.fillRect(pxScreen - 10 * scale, pyScreen - 38 * scale, 20 * scale, 5 * scale);
+        // Đầu & tóc
+        ctx.fillStyle = "#fed7aa";
+        ctx.fillRect(pxScreen - 10 * scale, pyScreen - 56 * scale, 20 * scale, 18 * scale);
+        ctx.fillStyle = selectedRole === "lukas" ? "#1f2937" : "#78350f";
+        ctx.fillRect(pxScreen - 10 * scale, pyScreen - 60 * scale, 20 * scale, 6 * scale);
+        // Mắt
+        ctx.fillStyle = "#111827";
+        const eyeOffset = p1State.facing >= 0 ? 4 * scale : -7 * scale;
+        ctx.fillRect(pxScreen + eyeOffset, pyScreen - 50 * scale, 3 * scale, 3 * scale);
+      }
+
+      if (!stageChallengeDone) {
+        renderClueVerificationBox();
+        if (p1State.playerX >= p1State.goalX - 18) {
+          playScanSuccessSfx();
+          showToast("✓ Đã thoát qua hành lang rào chắn tới lối U-Bahn!");
+          unlockStageQuestion();
+        }
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // CẢNH 2: BIỂN NẾN TUẦN HÀNH LEIPZIG
+    // -------------------------------------------------------------------------
+    function drawLeipzigScene(ctx, w, h, t) {
+      const grad = ctx.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, "#0b1020");
+      grad.addColorStop(1, "#1e1b2e");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      // Tháp nhà thờ St. Nicholas phía sau
+      ctx.fillStyle = "#141829";
+      ctx.fillRect(w * 0.44, h * 0.14, w * 0.12, h * 0.55);
+      ctx.beginPath();
+      ctx.moveTo(w * 0.43, h * 0.14);
+      ctx.lineTo(w * 0.50, h * 0.05);
+      ctx.lineTo(w * 0.57, h * 0.14);
+      ctx.closePath();
+      ctx.fill();
+
+      // Nền đám đông tuần hành
+      ctx.fillStyle = "#0f172a";
+      ctx.fillRect(0, h * 0.65, w, h * 0.35);
+
+      // 3 cụm nến chính + biển nến nền
+      const candles = [
+        { x: w * 0.30, y: h * 0.56, big: true },
+        { x: w * 0.50, y: h * 0.50, big: true },
+        { x: w * 0.70, y: h * 0.56, big: true }
+      ];
+      candles.forEach((c, idx) => {
+        const flicker = Math.sin(t * 9 + idx) * 3;
+        const glow = ctx.createRadialGradient(c.x, c.y, 2, c.x, c.y, 44 + flicker);
+        glow.addColorStop(0, "rgba(253, 224, 71, 0.95)");
+        glow.addColorStop(0.5, "rgba(245, 158, 11, 0.35)");
+        glow.addColorStop(1, "rgba(245, 158, 11, 0)");
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(c.x, c.y, 46, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Thân nến & ngọn lửa
+        ctx.fillStyle = "#fef3c7";
+        ctx.fillRect(c.x - 4, c.y + 4, 8, 22);
+        ctx.fillStyle = "#facc15";
+        ctx.beginPath();
+        ctx.ellipse(c.x, c.y - 3, 5, 9 + flicker * 0.3, 0, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // CẢNH 3: CỬA KHẨU BORNHOLMER ĐÊM 09/11/1989
+    // -------------------------------------------------------------------------
+    function drawBornholmerScene(ctx, w, h, t) {
+      ctx.fillStyle = "#0a1122";
+      ctx.fillRect(0, 0, w, h);
+
+      // Mặt đường cửa khẩu
+      ctx.fillStyle = "#172554";
+      ctx.fillRect(0, h * 0.62, w, h * 0.38);
+
+      // Trụ bốt gác bên trái
+      ctx.fillStyle = "#93c5fd";
+      ctx.fillRect(w * 0.17, h * 0.38, w * 0.045, h * 0.32);
+
+      // Thanh chắn barie nâng chéo lên trời
+      ctx.save();
+      ctx.strokeStyle = "#ef4444";
+      ctx.lineWidth = Math.max(6, w * 0.012);
+      ctx.beginPath();
+      ctx.moveTo(w * 0.21, h * 0.39);
+      ctx.lineTo(w * 0.42, h * 0.16);
+      ctx.stroke();
+      ctx.restore();
+
+      // Dải đèn vàng của dòng người ùa qua
+      for (let row = 0; row < 2; row++) {
+        for (let col = 0; col < 6; col++) {
+          const cx = w * (0.31 + col * 0.095);
+          const cy = h * (0.50 + row * 0.11);
+          const pulse = Math.sin(t * 4 + col + row) * 2;
+          const g = ctx.createRadialGradient(cx, cy, 2, cx, cy, 22 + pulse);
+          g.addColorStop(0, "#fef08a");
+          g.addColorStop(0.6, "rgba(250, 204, 21, 0.35)");
+          g.addColorStop(1, "rgba(250, 204, 21, 0)");
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(cx, cy, 24, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // CẢNH 4: ĐỤC TƯỜNG CỔNG BRANDENBURG (LỖ TRÒN LỚN + PHÁO HOA)
+    // -------------------------------------------------------------------------
+    function drawBrandenburgWallScene(ctx, w, h, t) {
+      // Nền bình minh sau Cổng Brandenburg
+      const sky = ctx.createLinearGradient(0, 0, 0, h);
+      sky.addColorStop(0, "#1c1917");
+      sky.addColorStop(0.55, "#b45309");
+      sky.addColorStop(1, "#f59e0b");
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, w, h);
+
+      // Cổng Brandenburg phía sau
+      ctx.fillStyle = "#18181b";
+      const gateX = w * 0.27;
+      const gateW = w * 0.46;
+      const gateTop = h * 0.22;
+      const gateBot = h * 0.74;
+      ctx.fillRect(gateX - 10, gateTop, gateW + 20, h * 0.06);
+      ctx.fillRect(gateX + gateW * 0.28, gateTop - h * 0.05, gateW * 0.44, h * 0.05);
+      for (let i = 0; i < 6; i++) {
+        const colX = gateX + (gateW / 5.4) * i;
+        ctx.fillRect(colX, gateTop + h * 0.06, gateW * 0.055, gateBot - (gateTop + h * 0.06));
+      }
+
+      // Nếu chưa đập đủ 4 nhát: vẽ mảng tường bê tông phủ graffiti cỡ lớn ở trung tâm
+      if (wallHits.length < 4) {
+        const wx = w * 0.14;
+        const wy = h * 0.16;
+        const ww = w * 0.72;
+        const wh = h * 0.68;
+
+        ctx.save();
+        // Bắt đầu vùng cắt để khoét các lỗ đập HÌNH TRÒN lộ ánh bình minh phía sau
+        ctx.beginPath();
+        ctx.rect(wx, wy, ww, wh);
+        wallHits.forEach(hit => {
+          const hx = hit.nx * w;
+          const hy = hit.ny * h;
+          const hr = hit.rNorm * Math.min(w, h);
+          ctx.moveTo(hx + hr, hy);
+          ctx.arc(hx, hy, hr, 0, Math.PI * 2, true);
+        });
+        ctx.clip("evenodd");
+
+        // Thân mảng tường bê tông
+        ctx.fillStyle = "#52525b";
+        ctx.fillRect(wx, wy, ww, wh);
+        ctx.strokeStyle = "#27272a";
+        ctx.lineWidth = 3;
+        for (let seg = 1; seg <= 3; seg++) {
+          const sx = wx + (ww / 4) * seg;
+          ctx.beginPath();
+          ctx.moveTo(sx, wy);
+          ctx.lineTo(sx, wy + wh);
+          ctx.stroke();
+        }
+
+        // 1. Nền sơn xịt loang màu (Spray paint clouds) đặc trưng graffiti Berlin
+        const sprays = [
+          { x: wx + ww * 0.22, y: wy + wh * 0.36, r: wh * 0.28, c1: "rgba(239, 68, 68, 0.72)", c2: "rgba(239, 68, 68, 0)" },
+          { x: wx + ww * 0.50, y: wy + wh * 0.52, r: wh * 0.34, c1: "rgba(56, 189, 248, 0.72)", c2: "rgba(56, 189, 248, 0)" },
+          { x: wx + ww * 0.78, y: wy + wh * 0.38, r: wh * 0.28, c1: "rgba(250, 204, 21, 0.72)", c2: "rgba(250, 204, 21, 0)" },
+          { x: wx + ww * 0.36, y: wy + wh * 0.72, r: wh * 0.24, c1: "rgba(168, 85, 247, 0.65)", c2: "rgba(168, 85, 247, 0)" }
+        ];
+        sprays.forEach(sp => {
+          const rg = ctx.createRadialGradient(sp.x, sp.y, 4, sp.x, sp.y, sp.r);
+          rg.addColorStop(0, sp.c1);
+          rg.addColorStop(1, sp.c2);
+          ctx.fillStyle = rg;
+          ctx.beginPath();
+          ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // 2. Các vệt sơn chảy (Paint drips) từ mép trên và giữa tường
+        const drips = [
+          { x: wx + ww * 0.16, y: wy + wh * 0.12, len: wh * 0.24, color: "#ef4444" },
+          { x: wx + ww * 0.19, y: wy + wh * 0.12, len: wh * 0.15, color: "#ef4444" },
+          { x: wx + ww * 0.62, y: wy + wh * 0.18, len: wh * 0.26, color: "#38bdf8" },
+          { x: wx + ww * 0.84, y: wy + wh * 0.14, len: wh * 0.22, color: "#facc15" }
+        ];
+        drips.forEach(d => {
+          ctx.strokeStyle = d.color;
+          ctx.lineWidth = Math.max(3, w * 0.005);
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(d.x, d.y);
+          ctx.lineTo(d.x, d.y + d.len);
+          ctx.stroke();
+        });
+
+        // 3. Biểu tượng Hòa bình (Peace sign) bên trái tường
+        const peaceX = wx + ww * 0.20;
+        const peaceY = wy + wh * 0.56;
+        const peaceR = Math.min(ww, wh) * 0.14;
+        ctx.strokeStyle = "#fde047";
+        ctx.lineWidth = Math.max(3.5, w * 0.006);
+        ctx.beginPath();
+        ctx.arc(peaceX, peaceY, peaceR, 0, Math.PI * 2);
+        ctx.moveTo(peaceX, peaceY - peaceR);
+        ctx.lineTo(peaceX, peaceY + peaceR);
+        ctx.moveTo(peaceX, peaceY);
+        ctx.lineTo(peaceX - peaceR * 0.72, peaceY + peaceR * 0.7);
+        ctx.moveTo(peaceX, peaceY);
+        ctx.lineTo(peaceX + peaceR * 0.72, peaceY + peaceR * 0.7);
+        ctx.stroke();
+
+        // 4. Hình trái tim kết nối & chim bồ câu cách điệu bên phải tường
+        const heartX = wx + ww * 0.80;
+        const heartY = wy + wh * 0.55;
+        const hs = Math.min(ww, wh) * 0.12;
+        ctx.fillStyle = "#f43f5e";
+        ctx.strokeStyle = "#18181b";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(heartX, heartY + hs * 0.8);
+        ctx.bezierCurveTo(heartX - hs * 1.3, heartY - hs * 0.1, heartX - hs * 0.6, heartY - hs * 1.1, heartX, heartY - hs * 0.35);
+        ctx.bezierCurveTo(heartX + hs * 0.6, heartY - hs * 1.1, heartX + hs * 1.3, heartY - hs * 0.1, heartX, heartY + hs * 0.8);
+        ctx.fill();
+        ctx.stroke();
+
+        // Đường khâu nối giữa trái tim (biểu tượng hàn gắn Đông - Tây)
+        ctx.strokeStyle = "#fef08a";
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(heartX - 5, heartY - hs * 0.25);
+        ctx.lineTo(heartX + 5, heartY - hs * 0.12);
+        ctx.moveTo(heartX - 5, heartY + hs * 0.05);
+        ctx.lineTo(heartX + 5, heartY + hs * 0.18);
+        ctx.stroke();
+
+        // 5. Chữ Graffiti nghệ thuật 3D nghiêng góc với viền đen dày + bóng đổ neon
+        ctx.save();
+        ctx.translate(wx + ww * 0.50, wy + wh * 0.44);
+        ctx.rotate(-0.07);
+        ctx.textAlign = "center";
+
+        // Dòng chính: FREIHEIT!
+        const mainFontSize = Math.max(20, Math.round(w * 0.048));
+        ctx.font = `900 ${mainFontSize}px Inter`;
+        ctx.fillStyle = "#09090b";
+        ctx.fillText("FREIHEIT!", 4, 5);
+        ctx.strokeStyle = "#09090b";
+        ctx.lineWidth = Math.max(5, w * 0.008);
+        ctx.strokeText("FREIHEIT!", 0, 0);
+
+        const textGrad = ctx.createLinearGradient(-ww * 0.25, -20, ww * 0.25, 20);
+        textGrad.addColorStop(0, "#fde047");
+        textGrad.addColorStop(0.5, "#fb923c");
+        textGrad.addColorStop(1, "#f43f5e");
+        ctx.fillStyle = textGrad;
+        ctx.fillText("FREIHEIT!", 0, 0);
+
+        // Dòng tag phụ kiểu street-art: BERLIN 1989
+        const subFontSize = Math.max(12, Math.round(w * 0.024));
+        ctx.font = `800 ${subFontSize}px JetBrains Mono`;
+        ctx.strokeStyle = "#09090b";
+        ctx.lineWidth = 4;
+        ctx.strokeText("★ BERLIN 1989 ★", 0, mainFontSize * 0.78);
+        ctx.fillStyle = "#38bdf8";
+        ctx.fillText("★ BERLIN 1989 ★", 0, mainFontSize * 0.78);
+        ctx.restore();
+
+        // 6. Các hạt bụi sơn li ti (Spray speckles) tạo chất liệu tường thật
+        ctx.fillStyle = "rgba(255, 255, 255, 0.35)";
+        for (let sp = 0; sp < 28; sp++) {
+          const sx = wx + ((sp * 73) % Math.max(1, Math.floor(ww)));
+          const sy = wy + ((sp * 41) % Math.max(1, Math.floor(wh)));
+          ctx.fillRect(sx, sy, 2.5, 2.5);
+        }
+        ctx.restore();
+
+        // Viền ngoài mảng tường & các vòng rạn nứt quanh lỗ đập tròn
+        ctx.strokeStyle = "#a1a1aa";
+        ctx.lineWidth = 2.5;
+        ctx.strokeRect(wx, wy, ww, wh);
+
+        wallHits.forEach(hit => {
+          const hx = hit.nx * w;
+          const hy = hit.ny * h;
+          const hr = hit.rNorm * Math.min(w, h);
+          ctx.save();
+          ctx.strokeStyle = "#fef08a";
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(hx, hy, hr, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // Tia rạn nứt tỏa quanh lỗ tròn
+          ctx.strokeStyle = "#18181b";
+          ctx.lineWidth = 2;
+          for (let k = 0; k < 6; k++) {
+            const ang = (Math.PI * 2 * k) / 6 + 0.3;
+            ctx.beginPath();
+            ctx.moveTo(hx + Math.cos(ang) * hr, hy + Math.sin(ang) * hr);
+            ctx.lineTo(hx + Math.cos(ang) * (hr + 14), hy + Math.sin(ang) * (hr + 14));
+            ctx.stroke();
+          }
+          ctx.restore();
+        });
+      } else {
+        // Đã vỡ hoàn toàn: vẽ đống gạch vụn dưới chân Cổng Brandenburg
+        ctx.fillStyle = "#27272a";
+        ctx.fillRect(w * 0.22, h * 0.71, w * 0.16, h * 0.04);
+        ctx.fillRect(w * 0.58, h * 0.71, w * 0.20, h * 0.04);
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // CẢNH 5: BUỒNG VANG THÔNG TIN & MAUER IM KOPF
+    // -------------------------------------------------------------------------
+    function drawEchoChamberScene(ctx, w, h, t) {
+      ctx.fillStyle = "#0b0f19";
+      ctx.fillRect(0, 0, w, h);
+
+      const cx = w * 0.5;
+      const cy = h * 0.5;
+      const baseR = Math.min(w, h);
+      const colors = ["#38bdf8", "#f472b6", "#818cf8"];
+
+      colors.forEach((col, i) => {
+        const pulse = Math.sin(t * 3 + i) * 4;
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(cx, cy, baseR * (0.08 + i * 0.09) + pulse, 0, Math.PI * 2);
+        ctx.stroke();
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // CẢNH 6: NHỊP CẦU KẾT NỐI BERLIN 1989 – VIỆT NAM HỘI NHẬP
+    // -------------------------------------------------------------------------
+    function drawModernBridgeScene(ctx, w, h, t) {
+      const bg = ctx.createLinearGradient(0, 0, 0, h);
+      bg.addColorStop(0, "#090d16");
+      bg.addColorStop(1, "#172554");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+
+      // Quả địa cầu mờ phía sau
+      ctx.save();
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.28)";
+      ctx.lineWidth = 1.5;
+      const gr = Math.min(w, h) * 0.31;
+      ctx.beginPath();
+      ctx.arc(w * 0.5, h * 0.52, gr, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.ellipse(w * 0.5, h * 0.52, gr * 0.45, gr, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      // 2 trụ cầu hai bên
+      ctx.fillStyle = "#334155";
+      ctx.fillRect(w * 0.24, h * 0.28, w * 0.025, h * 0.45);
+      ctx.fillRect(w * 0.735, h * 0.28, w * 0.025, h * 0.45);
+
+      // Nhãn 2 đầu cầu
+      ctx.fillStyle = "#facc15";
+      ctx.font = `bold ${Math.max(10, Math.round(w * 0.017))}px JetBrains Mono`;
+      ctx.textAlign = "center";
+      ctx.fillText("BERLIN 1989", w * 0.26, h * 0.24);
+      ctx.fillText("VIỆT NAM • HỘI NHẬP", w * 0.74, h * 0.24);
+
+      // Võng cáp chính & mặt cầu
+      ctx.strokeStyle = "#facc15";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(w * 0.25, h * 0.30);
+      ctx.quadraticCurveTo(w * 0.50, h * 0.54, w * 0.75, h * 0.30);
+      ctx.stroke();
+
+      // Mặt cầu ngang
+      ctx.beginPath();
+      ctx.moveTo(w * 0.20, h * 0.66);
+      ctx.lineTo(w * 0.80, h * 0.66);
+      ctx.stroke();
+
+      // 3 sợi dây cáp treo dọc (mục tiêu cần bấm)
+      const cables = [
+        { x: w * 0.34, topY: h * 0.38 },
+        { x: w * 0.50, topY: h * 0.43 },
+        { x: w * 0.66, topY: h * 0.38 }
+      ];
+      cables.forEach(c => {
+        ctx.strokeStyle = "#fde047";
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.moveTo(c.x, c.topY);
+        ctx.lineTo(c.x, h * 0.66);
+        ctx.stroke();
+      });
+    }
+  </script>
+</body>
+</html>
